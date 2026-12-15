@@ -1,5 +1,7 @@
 # RepoShield
 
+![Python CI](https://github.com/Arax7X/repo-shield/actions/workflows/check.yml/badge.svg)
+
 RepoShield is a defensive, offline supply-chain preflight scanner for source repositories.
 
 ## Checks
