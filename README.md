@@ -20,6 +20,12 @@ python3 repo_shield.py .
 python3 repo_shield.py ./project --json
 ```
 
+Try it against the bundled suspicious package fixture:
+
+```bash
+python3 repo_shield.py examples
+```
+
 The tool is local and read-only. It does not execute repository scripts or download dependencies.
 
 ## Development
