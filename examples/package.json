@@ -1,0 +1,6 @@
+{
+  "name": "fixture",
+  "scripts": {
+    "postinstall": "echo fixture-only lifecycle script"
+  }
+}
