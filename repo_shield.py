@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+import argparse
+import json
+import re
+import stat
+import sys
+from pathlib import Path
+
+
+SKIPPED = {".git", "node_modules", "target", ".next", "dist", "build", "__pycache__"}
+TEST_FILES = {"test_repo_shield.py", "test_*.py"}
+
+SECRET_RULES = [
+    ("github-token", re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}")),
+    ("private-key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
+    ("aws-access-key", re.compile(r"AKIA[0-9A-Z]{16}")),
+    ("generic-secret", re.compile(r"(?i)(api[_-]?key|secret|token|password)\s*[:=]\s*[\"']?[A-Za-z0-9_\-/\.]{12,}")),
+]
+
+
+def relative(path: Path, root: Path) -> str:
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def finding(category: str, severity: str, path: str, evidence: str, recommendation: str) -> dict:
+    return {
+        "category": category,
+        "severity": severity,
+        "path": path,
+        "evidence": evidence,
+        "recommendation": recommendation,
+    }
+
+
+def scan(root: Path) -> dict:
+    root = root.resolve()
+    findings = []
+    files_scanned = 0
+
+    for path in root.rglob("*"):
+        if any(part in SKIPPED for part in path.parts):
+            continue
+        if not path.is_file():
+            continue
+        if path.name.startswith("test_") and path.suffix == ".py":
+            continue
+
+        files_scanned += 1
+        rel = relative(path, root)
+
+        try:
+            mode = path.stat().st_mode
+            if mode & (stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH) and path.suffix not in {".py", ".sh", ".bash", ".js"}:
+                findings.append(finding(
+                    "filesystem",
+                    "low",
+                    rel,
+                    "Unexpected executable file mode",
+                    "Confirm the executable bit is intentional and investigate unexpected binaries.",
+                ))
+            contents = path.read_text(encoding="utf-8", errors="replace")
+        except (OSError, PermissionError):
+            continue
+
+        for rule_name, pattern in SECRET_RULES:
+            if pattern.search(contents):
+                findings.append(finding(
+                    "secrets",
+                    "high",
+                    rel,
+                    f"{rule_name} pattern detected",
+                    "Remove or rotate the credential and store it in a secret manager.",
+                ))
+                break
+
+        if path.name == "package.json":
+            try:
+                package = json.loads(contents)
+            except json.JSONDecodeError:
+                package = {}
+            scripts = package.get("scripts", {})
+            if isinstance(scripts, dict):
+                for name, command in scripts.items():
+                    if name.lower() in {"preinstall", "install", "postinstall", "prepare"}:
+                        findings.append(finding(
+                            "supply-chain",
+                            "high",
+                            rel,
+                            f"{name}: {str(command)[:160]}",
+                            "Review lifecycle scripts; avoid installing packages that execute untrusted build or network commands.",
+                        ))
+
+        if ".github/workflows" in rel.replace("\\", "/"):
+            if re.search(r"curl\b.*\|.*(?:sh|bash)|wget\b.*\|.*(?:sh|bash)", contents, re.I):
+                findings.append(finding(
+                    "supply-chain",
+                    "high",
+                    rel,
+                    "Workflow downloads and pipes content to a shell",
+                    "Pin the downloaded artifact by hash or use a trusted package-manager action.",
+                ))
+            if re.search(r"permissions:\s*write-all", contents, re.I):
+                findings.append(finding(
+                    "permissions",
+                    "medium",
+                    rel,
+                    "Workflow uses write-all permissions",
+                    "Replace write-all with only the GitHub permissions required for the workflow.",
+                ))
+
+        if path.name.lower() in {"dockerfile", "containerfile"}:
+            if re.search(r"^\s*(ADD|RUN)\s+https?://", contents, re.I | re.M):
+                findings.append(finding(
+                    "containers",
+                    "medium",
+                    rel,
+                    "Remote URL in Docker ADD/RUN instruction",
+                    "Pin remote artifacts and verify checksums before copying or executing them.",
+                ))
+
+    severity_order = {"high": 0, "medium": 1, "low": 2, "info": 3}
+    findings.sort(key=lambda item: (severity_order[item["severity"]], item["category"], item["path"]))
+    score = 100
+    score -= sum({"high": 15, "medium": 8, "low": 3, "info": 0}[item["severity"]] for item in findings)
+    score = max(score, 0)
+
+    return {
+        "root": str(root),
+        "files_scanned": files_scanned,
+        "score": score,
+        "findings": findings,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Offline supply-chain and repository preflight scanner.")
+    parser.add_argument("root", nargs="?", default=".")
+    parser.add_argument("--json", action="store_true", dest="as_json")
+    args = parser.parse_args()
+
+    report = scan(Path(args.root))
+    if args.as_json:
+        print(json.dumps(report, indent=2))
+    else:
+        print(f"RepoShield score: {report['score']}/100")
+        print(f"Files scanned: {report['files_scanned']}")
+        if not report["findings"]:
+            print("No suspicious patterns found")
+        else:
+            for item in report["findings"]:
+                print(f"[{item['severity']}] {item['category']} {item['path']} — {item['evidence']}")
+                print(f"  {item['recommendation']}")
+    return 1 if any(item["severity"] == "high" for item in report["findings"]) else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
