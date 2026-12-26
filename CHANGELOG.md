@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
 - A folder that does not exist is an error instead of scoring 100
 - Projects stored under a folder named `build`, `dist` or `target` are scanned
