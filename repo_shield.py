@@ -37,11 +37,16 @@ def finding(category: str, severity: str, path: str, evidence: str, recommendati
 
 def scan(root: Path) -> dict:
     root = root.resolve()
+    if not root.exists():
+        raise FileNotFoundError(f"no such file or directory: {root}")
     findings = []
     files_scanned = 0
+    paths = [root] if root.is_file() else root.rglob("*")
+    base = root.parent if root.is_file() else root
 
-    for path in root.rglob("*"):
-        if any(part in SKIPPED for part in path.parts):
+    for path in paths:
+        # Only folders inside the repository count, not where the repository lives.
+        if any(part in SKIPPED for part in path.relative_to(base).parts):
             continue
         if not path.is_file():
             continue
@@ -49,7 +54,7 @@ def scan(root: Path) -> dict:
             continue
 
         files_scanned += 1
-        rel = relative(path, root)
+        rel = relative(path, base)
 
         try:
             mode = path.stat().st_mode
@@ -141,7 +146,11 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", dest="as_json")
     args = parser.parse_args()
 
-    report = scan(Path(args.root))
+    try:
+        report = scan(Path(args.root))
+    except FileNotFoundError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 2
     if args.as_json:
         print(json.dumps(report, indent=2))
     else:

@@ -36,5 +36,18 @@ class RepoShieldTests(unittest.TestCase):
             self.assertEqual(report["score"], 100)
 
 
+    def test_parent_folder_names_do_not_hide_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "build" / "project"
+            root.mkdir(parents=True)
+            (root / "a.env").write_text("k=AKIA" + "A" * 16, encoding="utf-8")
+            self.assertEqual(repo_shield.scan(root)["files_scanned"], 1)
+            self.assertEqual(repo_shield.scan(root / "a.env")["files_scanned"], 1)
+
+    def test_missing_path_is_not_a_clean_result(self):
+        with self.assertRaises(FileNotFoundError):
+            repo_shield.scan(Path("does-not-exist"))
+
+
 if __name__ == "__main__":
     unittest.main()

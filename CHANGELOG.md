@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- A folder that does not exist is an error instead of scoring 100
+- Projects stored under a folder named `build`, `dist` or `target` are scanned
+- A single file can be scanned
+
 ## 0.1.0
 
 - Initial offline repository preflight scanner
