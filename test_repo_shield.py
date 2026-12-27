@@ -70,6 +70,9 @@ class RepoShieldTests(unittest.TestCase):
     def test_package_json_that_is_a_list(self):
         self.assertEqual(self.categories("package.json", "[1]"), [])
 
+    def test_dockerfile_variants(self):
+        self.assertEqual(self.categories("Dockerfile.prod", "ADD --chown=a https://x/y /y"), ["containers"])
+
 
 if __name__ == "__main__":
     unittest.main()

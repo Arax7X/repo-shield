@@ -116,8 +116,8 @@ def scan(root: Path) -> dict:
                     "Replace write-all with only the GitHub permissions required for the workflow.",
                 ))
 
-        if path.name.lower() in {"dockerfile", "containerfile"}:
-            if re.search(r"^\s*(ADD|RUN)\s+https?://", contents, re.I | re.M):
+        if path.name.lower().split(".")[0] in {"dockerfile", "containerfile"}:
+            if re.search(r"^\s*(ADD|RUN)\s+(?:--\S+\s+)*https?://", contents, re.I | re.M):
                 findings.append(finding(
                     "containers",
                     "medium",
