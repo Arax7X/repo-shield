@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finds npm tokens.
 - Finds Stripe live keys.
 - Finds Slack tokens.
 - An executable script that starts with `#!` is no longer reported

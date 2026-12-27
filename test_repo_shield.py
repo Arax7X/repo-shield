@@ -98,6 +98,15 @@ class Stripe(unittest.TestCase):
             report = repo_shield.scan(Path(directory))
             self.assertIn("stripe-live-key", " ".join(f["evidence"] for f in report["findings"]))
 
+class Npm(unittest.TestCase):
+    def test_rule(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / ".npmrc"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("npm_" + "a" * 36, encoding="utf-8")
+            report = repo_shield.scan(Path(directory))
+            self.assertIn("npm-token", " ".join(f["evidence"] for f in report["findings"]))
+
 
 if __name__ == "__main__":
     unittest.main()
