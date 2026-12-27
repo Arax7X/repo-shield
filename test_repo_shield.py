@@ -73,6 +73,13 @@ class RepoShieldTests(unittest.TestCase):
     def test_dockerfile_variants(self):
         self.assertEqual(self.categories("Dockerfile.prod", "ADD --chown=a https://x/y /y"), ["containers"])
 
+    def test_executable_script_with_shebang(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "tool.rb"
+            path.write_text("#!/usr/bin/env ruby\n", encoding="utf-8")
+            path.chmod(0o755)
+            self.assertEqual(repo_shield.scan(Path(directory))["findings"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

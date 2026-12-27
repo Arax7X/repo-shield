@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- An executable script that starts with `#!` is no longer reported
 - Files such as Dockerfile.prod and `ADD --chown=... https://` are checked
 - A package.json that is a list no longer crashes the scan
 - Fine-grained GitHub tokens and temporary AWS keys are found

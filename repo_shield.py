@@ -59,13 +59,16 @@ def scan(root: Path) -> dict:
         try:
             mode = path.stat().st_mode
             if mode & (stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH) and path.suffix not in {".py", ".sh", ".bash", ".js"}:
-                findings.append(finding(
+                with path.open("rb") as handle:
+                    script = handle.read(2) == b"#!"
+                if not script:
+                    findings.append(finding(
                     "filesystem",
                     "low",
                     rel,
                     "Unexpected executable file mode",
                     "Confirm the executable bit is intentional and investigate unexpected binaries.",
-                ))
+                    ))
             contents = path.read_text(encoding="utf-8", errors="replace")
         except (OSError, PermissionError):
             continue
