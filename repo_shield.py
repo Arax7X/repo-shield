@@ -99,7 +99,7 @@ def scan(root: Path) -> dict:
                         ))
 
         if ".github/workflows" in rel.replace("\\", "/"):
-            if re.search(r"curl\b.*\|.*(?:sh|bash)|wget\b.*\|.*(?:sh|bash)", contents, re.I):
+            if re.search(r"\b(?:curl|wget)\b.*\|\s*(?:sudo\s+)?(?:\S*/)?(?:ba|z|da)?sh\b", contents, re.I):
                 findings.append(finding(
                     "supply-chain",
                     "high",

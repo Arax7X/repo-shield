@@ -48,6 +48,17 @@ class RepoShieldTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             repo_shield.scan(Path("does-not-exist"))
 
+    def categories(self, name, content):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text(content, encoding="utf-8")
+            return [item["category"] for item in repo_shield.scan(root)["findings"]]
+
+    def test_checksum_pipe_in_workflow(self):
+        self.assertEqual(self.categories(".github/workflows/a.yml", "run: curl x | sha256sum"), [])
+        self.assertEqual(self.categories(".github/workflows/a.yml", "run: curl x | bash"), ["supply-chain"])
+
 
 if __name__ == "__main__":
     unittest.main()
