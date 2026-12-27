@@ -67,6 +67,9 @@ class RepoShieldTests(unittest.TestCase):
         for value in ("github_pat_" + "a1" * 30, "ASIA" + "A1" * 8):
             self.assertEqual(self.categories("c.txt", value), ["secrets"], value)
 
+    def test_package_json_that_is_a_list(self):
+        self.assertEqual(self.categories("package.json", "[1]"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

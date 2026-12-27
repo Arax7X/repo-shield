@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A package.json that is a list no longer crashes the scan
 - Fine-grained GitHub tokens and temporary AWS keys are found
 - Encrypted, DSA and PGP private keys are found
 - A download piped into sha256sum is no longer reported as running a script

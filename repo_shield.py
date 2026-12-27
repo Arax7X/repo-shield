@@ -86,7 +86,7 @@ def scan(root: Path) -> dict:
                 package = json.loads(contents)
             except json.JSONDecodeError:
                 package = {}
-            scripts = package.get("scripts", {})
+            scripts = package.get("scripts", {}) if isinstance(package, dict) else {}
             if isinstance(scripts, dict):
                 for name, command in scripts.items():
                     if name.lower() in {"preinstall", "install", "postinstall", "prepare"}:
