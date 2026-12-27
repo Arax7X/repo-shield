@@ -18,6 +18,9 @@ SECRET_RULES = [
     ("slack-token", re.compile(r"xox[abposr]-[A-Za-z0-9-]{10,}")),
     ("stripe-live-key", re.compile(r"(?:sk|rk)_live_[A-Za-z0-9]{20,}")),
     ("npm-token", re.compile(r"npm_[A-Za-z0-9]{36}")),
+    ("google-api-key", re.compile(r"AIza[0-9A-Za-z_\-]{35}")),
+    ("ai-api-key", re.compile(r"sk-(?:ant-|proj-)[A-Za-z0-9_\-]{20,}")),
+    ("database-password", re.compile(r"(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s/:@]+:(?![$<{*])[^\s/@]{4,}@(?!localhost|127\.0\.0\.1|db\b)")),
     ("generic-secret", re.compile(r"(?i)(api[_-]?key|secret|token|password)\s*[:=]\s*[\"']?[A-Za-z0-9_\-/\.]{12,}")),
 ]
 

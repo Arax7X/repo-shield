@@ -146,6 +146,15 @@ class Lines(unittest.TestCase):
             (Path(directory) / "a.txt").write_text("one\ntwo\ntoken=abcdefghijklmnopqrstuvwxyz\n", encoding="utf-8")
             self.assertIn("line 3", repo_shield.scan(Path(directory))["findings"][0]["evidence"])
 
+class MoreSecrets(unittest.TestCase):
+    def test_database_url(self):
+        with tempfile.TemporaryDirectory() as directory:
+            url = "postgres://app:" + "s3cretpw@prod.example.com/x"
+            (Path(directory) / "a.txt").write_text(url, encoding="utf-8")
+            self.assertIn("database-password", repo_shield.scan(Path(directory))["findings"][0]["evidence"])
+            (Path(directory) / "a.txt").write_text("postgres://app:${PASSWORD}@prod/x", encoding="utf-8")
+            self.assertEqual(repo_shield.scan(Path(directory))["findings"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
