@@ -121,6 +121,15 @@ def scan(root: Path) -> dict:
                     "pull_request_target checks out code from the pull request",
                     "Use the pull_request event, or never run the checked-out code with secrets.",
                 ))
+            moving = re.findall(r"^\s*(?:-\s*)?uses:\s*([\w./-]+@(?:main|master))\b", contents, re.M)
+            if moving:
+                findings.append(finding(
+                    "supply-chain",
+                    "medium",
+                    rel,
+                    f"Action follows a moving branch: {', '.join(sorted(set(moving)))}",
+                    "Pin it to a release tag or a commit.",
+                ))
             if re.search(r"permissions:\s*write-all", contents, re.I):
                 findings.append(finding(
                     "permissions",

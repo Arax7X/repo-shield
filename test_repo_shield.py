@@ -116,6 +116,15 @@ class Target(unittest.TestCase):
             report = repo_shield.scan(Path(directory))
             self.assertIn("checks out code", " ".join(f["evidence"] for f in report["findings"]))
 
+class Moving(unittest.TestCase):
+    def test_rule(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / ".github/workflows/ci.yml"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("steps:\n  - uses: someone/thing@main\n", encoding="utf-8")
+            report = repo_shield.scan(Path(directory))
+            self.assertIn("moving branch", " ".join(f["evidence"] for f in report["findings"]))
+
 
 if __name__ == "__main__":
     unittest.main()
