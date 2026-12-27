@@ -63,6 +63,10 @@ class RepoShieldTests(unittest.TestCase):
         for kind in ("ENCRYPTED PRIVATE KEY", "DSA PRIVATE KEY", "PGP PRIVATE KEY BLOCK"):
             self.assertEqual(self.categories("k.pem", f"-----BEGIN {kind}-----"), ["secrets"], kind)
 
+    def test_newer_token_kinds(self):
+        for value in ("github_pat_" + "a1" * 30, "ASIA" + "A1" * 8):
+            self.assertEqual(self.categories("c.txt", value), ["secrets"], value)
+
 
 if __name__ == "__main__":
     unittest.main()

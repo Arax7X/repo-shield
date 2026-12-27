@@ -11,9 +11,9 @@ SKIPPED = {".git", "node_modules", "target", ".next", "dist", "build", "__pycach
 TEST_FILES = {"test_repo_shield.py", "test_*.py"}
 
 SECRET_RULES = [
-    ("github-token", re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}")),
+    ("github-token", re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{50,}")),
     ("private-key", re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED |PGP )?PRIVATE KEY(?: BLOCK)?-----")),
-    ("aws-access-key", re.compile(r"AKIA[0-9A-Z]{16}")),
+    ("aws-access-key", re.compile(r"(?:AKIA|ASIA)[0-9A-Z]{16}")),
     ("generic-secret", re.compile(r"(?i)(api[_-]?key|secret|token|password)\s*[:=]\s*[\"']?[A-Za-z0-9_\-/\.]{12,}")),
 ]
 
