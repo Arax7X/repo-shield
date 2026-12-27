@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Warns about `pull_request_target` checking out pull request code.
 - Finds npm tokens.
 - Finds Stripe live keys.
 - Finds Slack tokens.

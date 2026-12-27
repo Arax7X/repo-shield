@@ -113,6 +113,14 @@ def scan(root: Path) -> dict:
                     "Workflow downloads and pipes content to a shell",
                     "Pin the downloaded artifact by hash or use a trusted package-manager action.",
                 ))
+            if "pull_request_target" in contents and re.search(r"github\.event\.pull_request\.head\.(?:sha|ref)", contents):
+                findings.append(finding(
+                    "supply-chain",
+                    "high",
+                    rel,
+                    "pull_request_target checks out code from the pull request",
+                    "Use the pull_request event, or never run the checked-out code with secrets.",
+                ))
             if re.search(r"permissions:\s*write-all", contents, re.I):
                 findings.append(finding(
                     "permissions",

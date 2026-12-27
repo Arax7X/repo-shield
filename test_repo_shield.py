@@ -107,6 +107,15 @@ class Npm(unittest.TestCase):
             report = repo_shield.scan(Path(directory))
             self.assertIn("npm-token", " ".join(f["evidence"] for f in report["findings"]))
 
+class Target(unittest.TestCase):
+    def test_rule(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / ".github/workflows/ci.yml"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("on: pull_request_target\nref: ${{ github.event.pull_request.head.sha }}\n", encoding="utf-8")
+            report = repo_shield.scan(Path(directory))
+            self.assertIn("checks out code", " ".join(f["evidence"] for f in report["findings"]))
+
 
 if __name__ == "__main__":
     unittest.main()
