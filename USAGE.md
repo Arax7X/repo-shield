@@ -32,3 +32,7 @@ The tool is local and read-only. It does not execute repository scripts or downl
 python3 -m unittest test_repo_shield.py
 python3 -m py_compile repo_shield.py
 ```
+
+## Newer checks
+
+Also finds Slack, Stripe live and npm tokens, `pull_request_target` checking out pull request code, and actions used at `@main` or `@master`.
