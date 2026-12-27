@@ -44,3 +44,7 @@ repo-shield . --exclude 'docs/*'
 ```
 
 Secret findings name the line. Google, AI service and database credentials are recognised.
+
+## Strictness
+
+`--fail-on medium` also fails on medium findings. `--fail-on never` only reports.
