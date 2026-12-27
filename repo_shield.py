@@ -87,6 +87,15 @@ def scan(root: Path) -> dict:
                 ))
                 break
 
+        if path.name in {".env", ".env.local", ".env.production"}:
+            findings.append(finding(
+                "secrets",
+                "medium",
+                rel,
+                "Environment file in the repository folder",
+                "Keep it out of git and commit a .env.example without values.",
+            ))
+
         if path.name == "package.json":
             try:
                 package = json.loads(contents)

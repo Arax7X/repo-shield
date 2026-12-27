@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Points out `.env` files.
 - Warns about actions used at `@main` or `@master`.
 - Warns about `pull_request_target` checking out pull request code.
 - Finds npm tokens.

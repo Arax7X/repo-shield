@@ -125,6 +125,13 @@ class Moving(unittest.TestCase):
             report = repo_shield.scan(Path(directory))
             self.assertIn("moving branch", " ".join(f["evidence"] for f in report["findings"]))
 
+class EnvFile(unittest.TestCase):
+    def test_rule(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / ".env").write_text("A=1\n", encoding="utf-8")
+            report = repo_shield.scan(Path(directory))
+            self.assertIn("Environment file", " ".join(f["evidence"] for f in report["findings"]))
+
 
 if __name__ == "__main__":
     unittest.main()
