@@ -155,6 +155,13 @@ class MoreSecrets(unittest.TestCase):
             (Path(directory) / "a.txt").write_text("postgres://app:${PASSWORD}@prod/x", encoding="utf-8")
             self.assertEqual(repo_shield.scan(Path(directory))["findings"], [])
 
+class Exclude(unittest.TestCase):
+    def test_excluded_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "docs").mkdir()
+            (Path(directory) / "docs" / "a.txt").write_text("token=abcdefghijklmnopqrstuvwxyz", encoding="utf-8")
+            self.assertEqual(repo_shield.scan(Path(directory), ["docs/*"])["findings"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

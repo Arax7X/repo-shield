@@ -55,7 +55,7 @@ def ignored(path: Path, base: Path) -> bool:
     return result
 
 
-def scan(root: Path) -> dict:
+def scan(root: Path, exclude=()) -> dict:
     root = root.resolve()
     if not root.exists():
         raise FileNotFoundError(f"no such file or directory: {root}")
@@ -73,8 +73,10 @@ def scan(root: Path) -> dict:
         if path.name.startswith("test_") and path.suffix == ".py":
             continue
 
-        files_scanned += 1
         rel = relative(path, base)
+        if any(fnmatch(rel, pattern) for pattern in exclude):
+            continue
+        files_scanned += 1
 
         try:
             mode = path.stat().st_mode
@@ -195,10 +197,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Offline supply-chain and repository preflight scanner.")
     parser.add_argument("root", nargs="?", default=".")
     parser.add_argument("--json", action="store_true", dest="as_json")
+    parser.add_argument("--exclude", action="append", default=[], metavar="GLOB",
+                        help="skip matching paths, such as 'docs/*'; can be repeated")
     args = parser.parse_args()
 
     try:
-        report = scan(Path(args.root))
+        report = scan(Path(args.root), args.exclude)
     except FileNotFoundError as error:
         print(f"Error: {error}", file=sys.stderr)
         return 2
