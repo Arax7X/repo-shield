@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `--fail-on` chooses what fails the run.
 - An `.env` file listed in `.gitignore` is no longer reported.
 - Points out `.env` files.
 - Warns about actions used at `@main` or `@master`.

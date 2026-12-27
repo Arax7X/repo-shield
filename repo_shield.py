@@ -199,6 +199,8 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", dest="as_json")
     parser.add_argument("--exclude", action="append", default=[], metavar="GLOB",
                         help="skip matching paths, such as 'docs/*'; can be repeated")
+    parser.add_argument("--fail-on", choices=["high", "medium", "low", "never"], default="high",
+                        help="lowest severity that gives exit status 1")
     args = parser.parse_args()
 
     try:
@@ -217,7 +219,9 @@ def main() -> int:
             for item in report["findings"]:
                 print(f"[{item['severity']}] {item['category']} {item['path']} — {item['evidence']}")
                 print(f"  {item['recommendation']}")
-    return 1 if any(item["severity"] == "high" for item in report["findings"]) else 0
+    levels = {"high": {"high"}, "medium": {"high", "medium"},
+              "low": {"high", "medium", "low"}, "never": set()}[args.fail_on]
+    return 1 if any(item["severity"] in levels for item in report["findings"]) else 0
 
 
 if __name__ == "__main__":

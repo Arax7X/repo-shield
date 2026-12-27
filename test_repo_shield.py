@@ -162,6 +162,14 @@ class Exclude(unittest.TestCase):
             (Path(directory) / "docs" / "a.txt").write_text("token=abcdefghijklmnopqrstuvwxyz", encoding="utf-8")
             self.assertEqual(repo_shield.scan(Path(directory), ["docs/*"])["findings"], [])
 
+class FailOn(unittest.TestCase):
+    def test_never_always_passes(self):
+        import contextlib, io, sys, tempfile, repo_shield
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+            with mock.patch.object(sys, "argv", ["repo-shield", folder, "--fail-on", "never"]):
+                self.assertEqual(repo_shield.main(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
