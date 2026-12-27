@@ -59,6 +59,10 @@ class RepoShieldTests(unittest.TestCase):
         self.assertEqual(self.categories(".github/workflows/a.yml", "run: curl x | sha256sum"), [])
         self.assertEqual(self.categories(".github/workflows/a.yml", "run: curl x | bash"), ["supply-chain"])
 
+    def test_more_private_key_kinds(self):
+        for kind in ("ENCRYPTED PRIVATE KEY", "DSA PRIVATE KEY", "PGP PRIVATE KEY BLOCK"):
+            self.assertEqual(self.categories("k.pem", f"-----BEGIN {kind}-----"), ["secrets"], kind)
+
 
 if __name__ == "__main__":
     unittest.main()
