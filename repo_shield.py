@@ -91,12 +91,14 @@ def scan(root: Path) -> dict:
             continue
 
         for rule_name, pattern in SECRET_RULES:
-            if pattern.search(contents):
+            match = pattern.search(contents)
+            if match:
+                line = contents.count("\n", 0, match.start()) + 1
                 findings.append(finding(
                     "secrets",
                     "high",
                     rel,
-                    f"{rule_name} pattern detected",
+                    f"{rule_name} pattern detected on line {line}",
                     "Remove or rotate the credential and store it in a secret manager.",
                 ))
                 break

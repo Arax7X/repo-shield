@@ -140,6 +140,12 @@ class Ignored(unittest.TestCase):
             report = repo_shield.scan(Path(directory))
             self.assertNotIn("Environment file", " ".join(f["evidence"] for f in report["findings"]))
 
+class Lines(unittest.TestCase):
+    def test_line_number(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "a.txt").write_text("one\ntwo\ntoken=abcdefghijklmnopqrstuvwxyz\n", encoding="utf-8")
+            self.assertIn("line 3", repo_shield.scan(Path(directory))["findings"][0]["evidence"])
+
 
 if __name__ == "__main__":
     unittest.main()
