@@ -89,6 +89,15 @@ class Slack(unittest.TestCase):
             report = repo_shield.scan(Path(directory))
             self.assertIn("slack-token", " ".join(f["evidence"] for f in report["findings"]))
 
+class Stripe(unittest.TestCase):
+    def test_rule(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "a.txt"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("sk_live_" + "a" * 24, encoding="utf-8")
+            report = repo_shield.scan(Path(directory))
+            self.assertIn("stripe-live-key", " ".join(f["evidence"] for f in report["findings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

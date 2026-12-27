@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finds Stripe live keys.
 - Finds Slack tokens.
 - An executable script that starts with `#!` is no longer reported
 - Files such as Dockerfile.prod and `ADD --chown=... https://` are checked

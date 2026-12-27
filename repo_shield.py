@@ -15,6 +15,7 @@ SECRET_RULES = [
     ("private-key", re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED |PGP )?PRIVATE KEY(?: BLOCK)?-----")),
     ("aws-access-key", re.compile(r"(?:AKIA|ASIA)[0-9A-Z]{16}")),
     ("slack-token", re.compile(r"xox[abposr]-[A-Za-z0-9-]{10,}")),
+    ("stripe-live-key", re.compile(r"(?:sk|rk)_live_[A-Za-z0-9]{20,}")),
     ("generic-secret", re.compile(r"(?i)(api[_-]?key|secret|token|password)\s*[:=]\s*[\"']?[A-Za-z0-9_\-/\.]{12,}")),
 ]
 
