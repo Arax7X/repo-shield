@@ -4,6 +4,7 @@ import json
 import re
 import stat
 import sys
+from fnmatch import fnmatch
 from pathlib import Path
 
 
@@ -36,6 +37,19 @@ def finding(category: str, severity: str, path: str, evidence: str, recommendati
         "evidence": evidence,
         "recommendation": recommendation,
     }
+
+
+def ignored(path: Path, base: Path) -> bool:
+    """A simple reading of the top .gitignore, enough for the usual env entries."""
+    try:
+        lines = (base / ".gitignore").read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return False
+    result = False
+    for line in map(str.strip, lines):
+        if line and not line.startswith("#") and fnmatch(path.name, line.lstrip("!").removeprefix("**/").lstrip("/")):
+            result = not line.startswith("!")
+    return result
 
 
 def scan(root: Path) -> dict:
@@ -87,7 +101,7 @@ def scan(root: Path) -> dict:
                 ))
                 break
 
-        if path.name in {".env", ".env.local", ".env.production"}:
+        if path.name in {".env", ".env.local", ".env.production"} and not ignored(path, base):
             findings.append(finding(
                 "secrets",
                 "medium",

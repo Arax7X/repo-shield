@@ -132,6 +132,14 @@ class EnvFile(unittest.TestCase):
             report = repo_shield.scan(Path(directory))
             self.assertIn("Environment file", " ".join(f["evidence"] for f in report["findings"]))
 
+class Ignored(unittest.TestCase):
+    def test_case(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / ".env").write_text("A=1\n", encoding="utf-8")
+            (Path(directory) / ".gitignore").write_text(".env*\n", encoding="utf-8")
+            report = repo_shield.scan(Path(directory))
+            self.assertNotIn("Environment file", " ".join(f["evidence"] for f in report["findings"]))
+
 
 if __name__ == "__main__":
     unittest.main()
