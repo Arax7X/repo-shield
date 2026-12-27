@@ -36,3 +36,11 @@ python3 -m py_compile repo_shield.py
 ## Newer checks
 
 Also finds Slack, Stripe live and npm tokens, `pull_request_target` checking out pull request code, and actions used at `@main` or `@master`.
+
+## Excluding paths
+
+```sh
+repo-shield . --exclude 'docs/*'
+```
+
+Secret findings name the line. Google, AI service and database credentials are recognised.
