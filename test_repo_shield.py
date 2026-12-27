@@ -80,6 +80,15 @@ class RepoShieldTests(unittest.TestCase):
             path.chmod(0o755)
             self.assertEqual(repo_shield.scan(Path(directory))["findings"], [])
 
+class Slack(unittest.TestCase):
+    def test_rule(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "a.txt"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("xoxb-" + "1234567890-abcdef", encoding="utf-8")
+            report = repo_shield.scan(Path(directory))
+            self.assertIn("slack-token", " ".join(f["evidence"] for f in report["findings"]))
+
 
 if __name__ == "__main__":
     unittest.main()
