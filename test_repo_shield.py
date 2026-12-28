@@ -205,5 +205,11 @@ class CodeReferences(Scan):
         self.assertIn("line 2", found[0]["evidence"])
         self.assertTrue(self.secrets("settings.ini", "password=correcthorsebattery\n"))
 
+class Placeholders(Scan):
+    def test_stand_ins_are_not_secrets(self):
+        for value in ("your-api-key-here", "changeme123456", "replace_with_token", "xxxxxxxxxxxxxxxx"):
+            self.assertEqual(self.secrets("config.yml", f"api_key: {value}\n"), [], value)
+        self.assertTrue(self.secrets("config.yml", "api_key: k9Qm2xVbT7pLw4Rn\n"))
+
 if __name__ == "__main__":
     unittest.main()

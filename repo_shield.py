@@ -38,9 +38,14 @@ def reads_code(match, contents: str) -> bool:
     return after in ("(", "[") or bool(dotted) or (value.isidentifier() and not any(c.isdigit() for c in value))
 
 
+PLACEHOLDER = re.compile(r"(?i)[:=]\s*[\"']?(?:your[_-]|change[_-]?me|replace[_-]?(?:me|with)|example[_-]|x{8,}|\.{3,})")
+
+
 def first_match(rule_name: str, pattern, contents: str, suffix: str):
     for match in pattern.finditer(contents):
         if rule_name == "generic-secret" and suffix in CODE and reads_code(match, contents):
+            continue
+        if rule_name == "generic-secret" and PLACEHOLDER.search(match.group(0)):
             continue
         return match
     return None
