@@ -170,6 +170,15 @@ class FailOn(unittest.TestCase):
             with mock.patch.object(sys, "argv", ["repo-shield", folder, "--fail-on", "never"]):
                 self.assertEqual(repo_shield.main(), 0)
 
+class DeeplyNested(unittest.TestCase):
+    def test_no_crash(self):
+        import contextlib, io, sys, tempfile, repo_shield
+        from pathlib import Path
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "package.json").write_text("[" * 100000)
+            self.assertIn("score", repo_shield.scan(Path(folder), []))
+
 
 if __name__ == "__main__":
     unittest.main()

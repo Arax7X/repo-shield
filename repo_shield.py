@@ -120,7 +120,7 @@ def scan(root: Path, exclude=()) -> dict:
         if path.name == "package.json":
             try:
                 package = json.loads(contents)
-            except json.JSONDecodeError:
+            except (json.JSONDecodeError, RecursionError):
                 package = {}
             scripts = package.get("scripts", {}) if isinstance(package, dict) else {}
             if isinstance(scripts, dict):
