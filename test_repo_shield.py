@@ -180,5 +180,18 @@ class DeeplyNested(unittest.TestCase):
             self.assertIn("score", repo_shield.scan(Path(folder), []))
 
 
+class Scan(unittest.TestCase):
+    def secrets(self, name, text):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+            return [f for f in repo_shield.scan(Path(folder))["findings"] if f["category"] == "secrets"]
+
+class Environments(Scan):
+    def test_installed_packages_are_not_scanned(self):
+        for folder in (".venv", "venv", ".tox"):
+            self.assertEqual(self.secrets(f"{folder}/lib/x.py", 'password="abcdefgh1234567"'), [], folder)
+
 if __name__ == "__main__":
     unittest.main()

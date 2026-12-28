@@ -8,7 +8,7 @@ from fnmatch import fnmatch
 from pathlib import Path
 
 
-SKIPPED = {".git", "node_modules", "target", ".next", "dist", "build", "__pycache__"}
+SKIPPED = {".git", "node_modules", "target", ".next", "dist", "build", "__pycache__", ".venv", "venv", ".tox"}
 TEST_FILES = {"test_repo_shield.py", "test_*.py"}
 
 SECRET_RULES = [

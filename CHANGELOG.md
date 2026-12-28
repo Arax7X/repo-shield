@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python environments (`.venv`, `venv`, `.tox`) are skipped instead of reporting other people's packages.
 - A deeply nested package.json no longer stops the scan.
 - `--fail-on` chooses what fails the run.
 - An `.env` file listed in `.gitignore` is no longer reported.
