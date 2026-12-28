@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Code that reads a secret, such as `token = request.headers.get(...)`, is no longer reported as containing one.
 - Python environments (`.venv`, `venv`, `.tox`) are skipped instead of reporting other people's packages.
 - A deeply nested package.json no longer stops the scan.
 - `--fail-on` chooses what fails the run.

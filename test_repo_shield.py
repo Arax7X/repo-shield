@@ -193,5 +193,17 @@ class Environments(Scan):
         for folder in (".venv", "venv", ".tox"):
             self.assertEqual(self.secrets(f"{folder}/lib/x.py", 'password="abcdefgh1234567"'), [], folder)
 
+class CodeReferences(Scan):
+    def test_reading_a_value_is_not_holding_one(self):
+        code = ('token = request.headers.get("x")\npassword = os.environ.get("PW")\n'
+                'secret_key = settings.SECRET_KEY\napi_key = load_api_key_from_vault\n')
+        self.assertEqual(self.secrets("app.py", code), [])
+        self.assertEqual(self.secrets("app.ts", "const token = process.env.API_TOKEN;\n"), [])
+
+    def test_a_written_value_after_a_reference_is_still_found(self):
+        found = self.secrets("app.py", 'token = config.api.token\npassword = "correcthorsebattery"\n')
+        self.assertIn("line 2", found[0]["evidence"])
+        self.assertTrue(self.secrets("settings.ini", "password=correcthorsebattery\n"))
+
 if __name__ == "__main__":
     unittest.main()

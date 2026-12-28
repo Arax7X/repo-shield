@@ -25,6 +25,27 @@ SECRET_RULES = [
 ]
 
 
+CODE = {".py", ".js", ".jsx", ".ts", ".tsx", ".go", ".rb", ".java", ".kt", ".rs", ".php", ".cs"}
+
+
+def reads_code(match, contents: str) -> bool:
+    """In source code, `token = request.headers.get(...)` names a value; it does not hold one."""
+    value = re.search(r"[A-Za-z0-9_\-/\.]+$", match.group(0)).group(0)
+    if match.group(0)[-len(value) - 1] in "\"'":
+        return False
+    after = contents[match.end():match.end() + 1]
+    dotted = re.fullmatch(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+", value)
+    return after in ("(", "[") or bool(dotted) or (value.isidentifier() and not any(c.isdigit() for c in value))
+
+
+def first_match(rule_name: str, pattern, contents: str, suffix: str):
+    for match in pattern.finditer(contents):
+        if rule_name == "generic-secret" and suffix in CODE and reads_code(match, contents):
+            continue
+        return match
+    return None
+
+
 def relative(path: Path, root: Path) -> str:
     try:
         return path.relative_to(root).as_posix()
@@ -96,7 +117,7 @@ def scan(root: Path, exclude=()) -> dict:
             continue
 
         for rule_name, pattern in SECRET_RULES:
-            match = pattern.search(contents)
+            match = first_match(rule_name, pattern, contents, path.suffix.lower())
             if match:
                 line = contents.count("\n", 0, match.start()) + 1
                 findings.append(finding(
