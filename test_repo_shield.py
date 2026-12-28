@@ -211,5 +211,10 @@ class Placeholders(Scan):
             self.assertEqual(self.secrets("config.yml", f"api_key: {value}\n"), [], value)
         self.assertTrue(self.secrets("config.yml", "api_key: k9Qm2xVbT7pLw4Rn\n"))
 
+class CallsInNotes(Scan):
+    def test_a_call_quoted_in_a_document_is_not_a_secret(self):
+        self.assertEqual(self.secrets("NOTES.md", "such as `token = request.headers.get(x)`\n"), [])
+
+
 if __name__ == "__main__":
     unittest.main()

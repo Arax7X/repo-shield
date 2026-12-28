@@ -43,7 +43,9 @@ PLACEHOLDER = re.compile(r"(?i)[:=]\s*[\"']?(?:your[_-]|change[_-]?me|replace[_-
 
 def first_match(rule_name: str, pattern, contents: str, suffix: str):
     for match in pattern.finditer(contents):
-        if rule_name == "generic-secret" and suffix in CODE and reads_code(match, contents):
+        # Outside source files, a dotted call quoted in notes is still plainly a call.
+        if rule_name == "generic-secret" and reads_code(match, contents) and (
+                suffix in CODE or (contents[match.end():match.end() + 1] == "(" and "." in match.group(0))):
             continue
         if rule_name == "generic-secret" and PLACEHOLDER.search(match.group(0)):
             continue
