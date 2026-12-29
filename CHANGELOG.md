@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Every `.env.*` file is reported, except example and template files.
+- An action pinned to `main` in quotes is now caught.
+- A download verified with `ADD --checksum` is no longer reported.
 - A Dockerfile that pipes a download into a shell is reported.
 - Files named like `api.Dockerfile` get the Docker checks.
 - Workflows: downloads run through `sudo -E bash`, `bash <(curl ...)` or `sh -c "$(curl ...)"` are found, and `curl ... || sh` is no longer called a pipe.

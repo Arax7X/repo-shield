@@ -265,5 +265,24 @@ class DockerDownloads(unittest.TestCase):
         self.assertEqual(self.found("RUN curl -fsSL https://x.test/i \\\n  | sh\n"), [warning])
         self.assertEqual(self.found("# RUN curl https://x.test/i | sh\nRUN curl -O https://x.test/i\n"), [])
 
+
+
+class EnvFileAndQuoteTests(unittest.TestCase):
+    def test_env_names(self):
+        is_env_file = repo_shield.is_env_file
+        for name in (".env", ".env.prod", ".env.development.local"):
+            self.assertTrue(is_env_file(name), name)
+        for name in (".env.example", ".env.local.template", ".envrc", "env.py"):
+            self.assertFalse(is_env_file(name), name)
+
+    def test_quoted_moving_branch(self):
+        with tempfile.TemporaryDirectory() as folder:
+            flows = Path(folder) / ".github" / "workflows"
+            flows.mkdir(parents=True)
+            (flows / "w.yml").write_text('  - uses: "actions/checkout@main"\n', encoding="utf-8")
+            found = [f["evidence"] for f in repo_shield.scan(Path(folder))["findings"]]
+        self.assertIn("Action follows a moving branch: actions/checkout@main", found)
+
+
 if __name__ == "__main__":
     unittest.main()

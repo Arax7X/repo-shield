@@ -58,6 +58,13 @@ def reads_code(match, contents: str) -> bool:
 PLACEHOLDER = re.compile(r"(?i)[:=]\s*[\"']?(?:your[_-]|change[_-]?me|replace[_-]?(?:me|with)|example[_-]|x{8,}|\.{3,})")
 
 
+def is_env_file(name: str) -> bool:
+    """.env and .env.prod, but not the example files that are meant to be committed."""
+    if name != ".env" and not name.startswith(".env."):
+        return False
+    return name.rsplit(".", 1)[-1] not in {"example", "sample", "template", "dist", "defaults"}
+
+
 def is_build_file(name: str) -> bool:
     """Dockerfile, Dockerfile.prod or api.Dockerfile, but not Dockerfile.dockerignore."""
     parts = name.lower().split(".")
@@ -160,7 +167,7 @@ def scan(root: Path, exclude=()) -> dict:
                 ))
                 break
 
-        if path.name in {".env", ".env.local", ".env.production"} and not ignored(path, base):
+        if is_env_file(path.name) and not ignored(path, base):
             findings.append(finding(
                 "secrets",
                 "medium",
@@ -203,7 +210,7 @@ def scan(root: Path, exclude=()) -> dict:
                     "pull_request_target checks out code from the pull request",
                     "Use the pull_request event, or never run the checked-out code with secrets.",
                 ))
-            moving = re.findall(r"^\s*(?:-\s*)?uses:\s*([\w./-]+@(?:main|master))\b", contents, re.M)
+            moving = re.findall(r"""^\s*(?:-\s*)?uses:\s*["']?([\w./-]+@(?:main|master))(?![\w./-])""", contents, re.M)
             if moving:
                 findings.append(finding(
                     "supply-chain",
@@ -233,7 +240,8 @@ def scan(root: Path, exclude=()) -> dict:
                     "Docker build downloads and pipes content to a shell",
                     "Pin the downloaded artifact by hash before running it.",
                 ))
-            if re.search(r"^\s*(ADD|RUN)\s+(?:--\S+\s+)*https?://", contents, re.I | re.M):
+            # ADD --checksum is verified by Docker itself.
+            if re.search(r"^\s*(ADD|RUN)\s+(?:--(?!checksum=)\S+\s+)*https?://", contents, re.I | re.M):
                 findings.append(finding(
                     "containers",
                     "medium",
