@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repo-shield"
+version = "0.2.0.dev0"
+description = "Check a repository for leaked secrets and risky settings"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+
+[project.scripts]
+repo-shield = "repo_shield:main"
+
+[tool.setuptools]
+py-modules = ["repo_shield"]

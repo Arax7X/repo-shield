@@ -17,3 +17,4 @@ jobs:
           python-version: "3"
       - run: python3 -m unittest test_repo_shield.py
       - run: python3 -m py_compile repo_shield.py
+      - run: pip install . && repo-shield --help

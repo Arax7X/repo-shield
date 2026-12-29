@@ -68,3 +68,12 @@ In a GitHub Actions step, `--github` marks each finding on the run and the pull 
   with:
     sarif_file: repo-shield.sarif
 ```
+
+## Install as a command
+
+```sh
+pipx install git+https://github.com/Arax7X/repo-shield
+repo-shield --help
+```
+
+`pip install` works too, inside a virtual environment.

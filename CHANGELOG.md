@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Can be installed with pipx or pip, which adds a `repo-shield` command.
 - `--sarif` writes a report for GitHub code scanning.
 - `--github` prints GitHub Actions annotations.
 - `--markdown` prints a table of findings.
