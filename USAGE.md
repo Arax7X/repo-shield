@@ -53,3 +53,7 @@ Secret findings name the line. Google, AI service and database credentials are r
 ## Markdown report
 
 `--markdown` prints the findings as a table, ready for a pull request comment or a ticket.
+
+## GitHub annotations
+
+In a GitHub Actions step, `--github` marks each finding on the run and the pull request.

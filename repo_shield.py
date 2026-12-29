@@ -280,12 +280,26 @@ def markdown(found):
     return "\n".join(["| Severity | Where | Finding | What to do |", "|---|---|---|---|", *table])
 
 
+def annotations(found):
+    """GitHub Actions workflow commands, so findings show up on the pull request."""
+    def escape(text, extra=""):
+        for char in "%\r\n" + extra:
+            text = text.replace(char, f"%{ord(char):02X}")
+        return text
+
+    for file, line, place, item in found:
+        where = "file=" + escape(file, ":,") + (f",line={line}" if line else "")
+        level = {"high": "error", "medium": "warning"}.get(item["severity"], "notice")
+        yield f"::{level} {where}::{escape(place + ': ' + item['evidence'])}"
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Offline supply-chain and repository preflight scanner.")
     parser.add_argument("root", nargs="?", default=".")
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true", dest="as_json")
     output.add_argument("--markdown", action="store_true", help="a table for pull requests and reports")
+    output.add_argument("--github", action="store_true", help="GitHub Actions annotations")
     parser.add_argument("--exclude", action="append", default=[], metavar="GLOB",
                         help="skip matching paths, such as 'docs/*'; can be repeated")
     parser.add_argument("--fail-on", choices=["high", "medium", "low", "never"], default="high",
@@ -299,6 +313,9 @@ def main(argv=None) -> int:
         return 2
     if args.as_json:
         print(json.dumps(report, indent=2))
+    elif args.github:
+        for command in annotations(rows(report)):
+            print(command)
     elif args.markdown:
         print(markdown(rows(report)))
     else:
