@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Terraform references such as `password = var.db_password` are no longer reported.
 - Secrets written under a quoted name, such as `"apiKey": "..."` in JSON, are found.
 - `AWS_SECRET_ACCESS_KEY` and `SECRET_KEY` values are no longer missed.
 - Stand-ins such as `your-api-key-here` and `changeme` are no longer reported.

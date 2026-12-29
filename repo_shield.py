@@ -28,7 +28,9 @@ SECRET_RULES = [
 ]
 
 
-CODE = {".py", ".js", ".jsx", ".ts", ".tsx", ".go", ".rb", ".java", ".kt", ".rs", ".php", ".cs"}
+CODE = {".py", ".js", ".jsx", ".ts", ".tsx", ".go", ".rb", ".java", ".kt", ".rs", ".php", ".cs",
+        # Terraform writes real strings in quotes, so bare words are references.
+        ".tf"}
 
 
 def reads_code(match, contents: str) -> bool:

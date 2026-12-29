@@ -228,6 +228,11 @@ class QuotedNames(Scan):
         for text in ('{"token": "access_token_field"}', '{"password": "#/components/schemas/Password1"}',
                      '{"api_key": "your_api_key_1234"}'):
             self.assertEqual(self.secrets("schema.json", text), [], text)
+class Terraform(Scan):
+    def test_a_variable_is_not_a_password(self):
+        text = "password = var.database_password\ntoken = module.auth.service_token\n"
+        self.assertEqual(self.secrets("main.tf", text), [])
+        self.assertTrue(self.secrets("main.tf", 'password = "correcthorsebattery"\n'))
 
 if __name__ == "__main__":
     unittest.main()
