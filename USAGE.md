@@ -77,3 +77,15 @@ repo-shield --help
 ```
 
 `pip install` works too, inside a virtual environment.
+
+## As a GitHub Action
+
+```yaml
+- uses: actions/checkout@v4
+- uses: Arax7X/repo-shield@main
+  with:
+    path: .
+    fail-on: high
+```
+
+Findings show up on the pull request. For a fixed version, use a commit SHA instead of `main`.
