@@ -219,6 +219,15 @@ class KeyNames(Scan):
     def test_secret_key_settings_are_found(self):
         for name in ("AWS_SECRET_ACCESS_KEY", "SECRET_KEY", "secretAccessKey"):
             self.assertTrue(self.secrets("app.ini", f"{name}=" + "notreal9" * 4 + "\n"), name)
+class QuotedNames(Scan):
+    def test_secrets_in_json(self):
+        for text in ('{"apiKey": "' + "a1b2c3d4" * 4 + '"}', "{'password': 'q9w8e7r6q9w8e7r6'}"):
+            self.assertTrue(self.secrets("settings.json", text), text)
+
+    def test_field_names_are_not_secrets(self):
+        for text in ('{"token": "access_token_field"}', '{"password": "#/components/schemas/Password1"}',
+                     '{"api_key": "your_api_key_1234"}'):
+            self.assertEqual(self.secrets("schema.json", text), [], text)
 
 if __name__ == "__main__":
     unittest.main()

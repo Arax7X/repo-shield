@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Secrets written under a quoted name, such as `"apiKey": "..."` in JSON, are found.
 - `AWS_SECRET_ACCESS_KEY` and `SECRET_KEY` values are no longer missed.
 - Stand-ins such as `your-api-key-here` and `changeme` are no longer reported.
 - Code that reads a secret, such as `token = request.headers.get(...)`, is no longer reported as containing one.

@@ -21,6 +21,9 @@ SECRET_RULES = [
     ("google-api-key", re.compile(r"AIza[0-9A-Za-z_\-]{35}")),
     ("ai-api-key", re.compile(r"sk-(?:ant-|proj-)[A-Za-z0-9_\-]{20,}")),
     ("database-password", re.compile(r"(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s/:@]+:(?![$<{*])[^\s/@]{4,}@(?!localhost|127\.0\.0\.1|db\b)")),
+    # "apiKey": "..." in JSON and dictionaries. A digit is required, so that
+    # field names such as "token": "access_token" are left alone.
+    ("generic-secret", re.compile(r"""(?i)(api[_-]?key|secret(?:[_-]?access)?[_-]?key|secret|token|password)["']\s*:\s*["'](?=[A-Za-z_\-/\.]*[0-9])[A-Za-z0-9_\-/\.]{12,}(?=["'])""")),
     ("generic-secret", re.compile(r"(?i)(api[_-]?key|secret(?:[_-]?access)?[_-]?key|secret|token|password)\s*[:=]\s*[\"']?[A-Za-z0-9_\-/\.]{12,}")),
 ]
 
