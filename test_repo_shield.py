@@ -215,6 +215,10 @@ class CallsInNotes(Scan):
     def test_a_call_quoted_in_a_document_is_not_a_secret(self):
         self.assertEqual(self.secrets("NOTES.md", "such as `token = request.headers.get(x)`\n"), [])
 
+class KeyNames(Scan):
+    def test_secret_key_settings_are_found(self):
+        for name in ("AWS_SECRET_ACCESS_KEY", "SECRET_KEY", "secretAccessKey"):
+            self.assertTrue(self.secrets("app.ini", f"{name}=" + "notreal9" * 4 + "\n"), name)
 
 if __name__ == "__main__":
     unittest.main()
