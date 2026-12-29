@@ -6,6 +6,7 @@ import stat
 import sys
 from fnmatch import fnmatch
 from pathlib import Path
+from urllib.parse import quote
 
 
 SKIPPED = {".git", "node_modules", "target", ".next", "dist", "build", "__pycache__", ".venv", "venv", ".tox"}
@@ -293,6 +294,28 @@ def annotations(found):
         yield f"::{level} {where}::{escape(place + ': ' + item['evidence'])}"
 
 
+def sarif(found):
+    """SARIF 2.1.0, which GitHub code scanning and most security dashboards read."""
+    rules, results = {}, []
+    for file, line, place, item in found:
+        # The advice is the same for every hit of one check, so it names the rule.
+        rule = re.sub(r"[^a-z0-9]+", "-", item["recommendation"].lower()).strip("-")[:60]
+        rules[rule] = {"id": rule, "shortDescription": {"text": item["recommendation"]}}
+        location = {"artifactLocation": {"uri": quote("stdin" if file == "-" else Path(file).as_posix())}}
+        location["region"] = {"startLine": line or 1}
+        results.append({
+            "ruleId": rule,
+            "level": {"high": "error", "medium": "warning"}.get(item["severity"], "note"),
+            "message": {"text": f"{place}: {item['evidence']}"},
+            "locations": [{"physicalLocation": location}],
+        })
+    return {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [{"tool": {"driver": {"name": "repo-shield", "rules": list(rules.values())}}, "results": results}],
+    }
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Offline supply-chain and repository preflight scanner.")
     parser.add_argument("root", nargs="?", default=".")
@@ -300,6 +323,7 @@ def main(argv=None) -> int:
     output.add_argument("--json", action="store_true", dest="as_json")
     output.add_argument("--markdown", action="store_true", help="a table for pull requests and reports")
     output.add_argument("--github", action="store_true", help="GitHub Actions annotations")
+    output.add_argument("--sarif", action="store_true", help="for code scanning dashboards")
     parser.add_argument("--exclude", action="append", default=[], metavar="GLOB",
                         help="skip matching paths, such as 'docs/*'; can be repeated")
     parser.add_argument("--fail-on", choices=["high", "medium", "low", "never"], default="high",
@@ -313,6 +337,8 @@ def main(argv=None) -> int:
         return 2
     if args.as_json:
         print(json.dumps(report, indent=2))
+    elif args.sarif:
+        print(json.dumps(sarif(rows(report)), indent=2))
     elif args.github:
         for command in annotations(rows(report)):
             print(command)

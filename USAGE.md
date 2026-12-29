@@ -57,3 +57,14 @@ Secret findings name the line. Google, AI service and database credentials are r
 ## GitHub annotations
 
 In a GitHub Actions step, `--github` marks each finding on the run and the pull request.
+
+## GitHub code scanning
+
+`--sarif` writes SARIF 2.1.0:
+
+```yaml
+- run: python3 repo_shield.py --sarif --fail-on never . > repo-shield.sarif
+- uses: github/codeql-action/upload-sarif@v3
+  with:
+    sarif_file: repo-shield.sarif
+```
