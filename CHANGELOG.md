@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Workflows: downloads run through `sudo -E bash`, `bash <(curl ...)` or `sh -c "$(curl ...)"` are found, and `curl ... || sh` is no longer called a pipe.
 - Terraform references such as `password = var.db_password` are no longer reported.
 - Secrets written under a quoted name, such as `"apiKey": "..."` in JSON, are found.
 - `AWS_SECRET_ACCESS_KEY` and `SECRET_KEY` values are no longer missed.

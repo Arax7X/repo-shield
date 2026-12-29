@@ -28,6 +28,18 @@ SECRET_RULES = [
 ]
 
 
+SHELL = r"(?:\S*/)?(?:ba|z|da)?sh\b"
+DOWNLOAD_AND_RUN = re.compile(
+    # curl ... | sh, also through sudo with options such as "sudo -E"
+    r"\b(?:curl|wget)\b.*(?<!\|)\|(?!\|)\s*(?:sudo\s+(?:-\S+\s+)*)?" + SHELL +
+    # bash <(curl ...)
+    r"|(?<![\w.-])" + SHELL + r"\s+<\(\s*(?:curl|wget)\b"
+    # sh -c "$(curl ...)"
+    r"|(?<![\w.-])" + SHELL + r"""\s+-[a-z]*c\s+["']?(?:\$\(|`)\s*(?:curl|wget)\b""",
+    re.I,
+)
+
+
 CODE = {".py", ".js", ".jsx", ".ts", ".tsx", ".go", ".rb", ".java", ".kt", ".rs", ".php", ".cs",
         # Terraform writes real strings in quotes, so bare words are references.
         ".tf"}
@@ -168,7 +180,7 @@ def scan(root: Path, exclude=()) -> dict:
                         ))
 
         if ".github/workflows" in rel.replace("\\", "/"):
-            if re.search(r"\b(?:curl|wget)\b.*\|\s*(?:sudo\s+)?(?:\S*/)?(?:ba|z|da)?sh\b", contents, re.I):
+            if DOWNLOAD_AND_RUN.search(contents):
                 findings.append(finding(
                     "supply-chain",
                     "high",
