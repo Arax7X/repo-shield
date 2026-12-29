@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `--markdown` prints a table of findings.
 - Every `.env.*` file is reported, except example and template files.
 - An action pinned to `main` in quotes is now caught.
 - A download verified with `ADD --checksum` is no longer reported.

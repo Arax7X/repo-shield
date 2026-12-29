@@ -49,3 +49,7 @@ Secret findings name the line. Google, AI service and database credentials are r
 ## Strictness
 
 `--fail-on medium` also fails on medium findings. `--fail-on never` only reports.
+
+## Markdown report
+
+`--markdown` prints the findings as a table, ready for a pull request comment or a ticket.

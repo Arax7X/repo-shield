@@ -284,5 +284,22 @@ class EnvFileAndQuoteTests(unittest.TestCase):
         self.assertIn("Action follows a moving branch: actions/checkout@main", found)
 
 
+class MarkdownTests(unittest.TestCase):
+    def output(self, *flags):
+        import contextlib, io, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / ".env").write_text("PASSWORD=abcdefghij1234\n", encoding="utf-8")
+            target = folder
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                repo_shield.main([str(target), *flags])
+        return out.getvalue()
+
+    def test_table(self):
+        out = self.output("--markdown")
+        self.assertTrue(out.startswith("| Severity | Where |"), out)
+        self.assertGreater(len(out.splitlines()), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

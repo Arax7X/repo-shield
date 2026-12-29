@@ -264,15 +264,33 @@ def scan(root: Path, exclude=()) -> dict:
     }
 
 
-def main() -> int:
+def rows(report):
+    """(file, line or None, place, finding) for each finding."""
+    for item in report["findings"]:
+        found = re.search(r" on line (\d+)$", item["evidence"])
+        yield item["path"], int(found.group(1)) if found else None, item["path"], item
+
+
+def markdown(found):
+    cell = lambda text: str(text).replace("|", "\\|").replace("\r", " ").replace("\n", " ")
+    table = [f"| {item['severity']} | {cell(place)} | {cell(item['evidence'])} | {cell(item['recommendation'])} |"
+             for _, _, place, item in found]
+    if not table:
+        return "No risky patterns found."
+    return "\n".join(["| Severity | Where | Finding | What to do |", "|---|---|---|---|", *table])
+
+
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Offline supply-chain and repository preflight scanner.")
     parser.add_argument("root", nargs="?", default=".")
-    parser.add_argument("--json", action="store_true", dest="as_json")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--json", action="store_true", dest="as_json")
+    output.add_argument("--markdown", action="store_true", help="a table for pull requests and reports")
     parser.add_argument("--exclude", action="append", default=[], metavar="GLOB",
                         help="skip matching paths, such as 'docs/*'; can be repeated")
     parser.add_argument("--fail-on", choices=["high", "medium", "low", "never"], default="high",
                         help="lowest severity that gives exit status 1")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     try:
         report = scan(Path(args.root), args.exclude)
@@ -281,6 +299,8 @@ def main() -> int:
         return 2
     if args.as_json:
         print(json.dumps(report, indent=2))
+    elif args.markdown:
+        print(markdown(rows(report)))
     else:
         print(f"RepoShield score: {report['score']}/100")
         print(f"Files scanned: {report['files_scanned']}")
