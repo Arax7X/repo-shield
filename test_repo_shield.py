@@ -248,6 +248,12 @@ class WorkflowDownloads(unittest.TestCase):
 
     def test_a_fallback_is_not_a_pipe(self):
         self.assertEqual(self.found("curl -f http://localhost || sh stop.sh"), [])
+class BuildFileNames(unittest.TestCase):
+    def test_named_dockerfiles_are_checked(self):
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "api.Dockerfile").write_text("ADD https://x.test/a.tgz /tmp/\n")
+            found = repo_shield.scan(Path(folder))["findings"]
+            self.assertEqual([f["category"] for f in found], ["containers"])
 
 if __name__ == "__main__":
     unittest.main()

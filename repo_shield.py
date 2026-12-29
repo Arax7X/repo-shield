@@ -58,6 +58,13 @@ def reads_code(match, contents: str) -> bool:
 PLACEHOLDER = re.compile(r"(?i)[:=]\s*[\"']?(?:your[_-]|change[_-]?me|replace[_-]?(?:me|with)|example[_-]|x{8,}|\.{3,})")
 
 
+def is_build_file(name: str) -> bool:
+    """Dockerfile, Dockerfile.prod or api.Dockerfile, but not Dockerfile.dockerignore."""
+    parts = name.lower().split(".")
+    kinds = {"dockerfile", "containerfile"}
+    return parts[-1] != "dockerignore" and (parts[0] in kinds or parts[-1] in kinds)
+
+
 def first_match(rule_name: str, pattern, contents: str, suffix: str):
     for match in pattern.finditer(contents):
         # Outside source files, a dotted call quoted in notes is still plainly a call.
@@ -214,7 +221,7 @@ def scan(root: Path, exclude=()) -> dict:
                     "Replace write-all with only the GitHub permissions required for the workflow.",
                 ))
 
-        if path.name.lower().split(".")[0] in {"dockerfile", "containerfile"}:
+        if is_build_file(path.name):
             if re.search(r"^\s*(ADD|RUN)\s+(?:--\S+\s+)*https?://", contents, re.I | re.M):
                 findings.append(finding(
                     "containers",
