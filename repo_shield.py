@@ -74,16 +74,32 @@ def is_build_file(name: str) -> bool:
     return parts[-1] != "dockerignore" and (parts[0] in kinds or parts[-1] in kinds)
 
 
-def first_match(rule_name: str, pattern, contents: str, suffix: str):
-    for match in pattern.finditer(contents):
-        # Outside source files, a dotted call quoted in notes is still plainly a call.
-        if rule_name == "generic-secret" and reads_code(match, contents) and (
-                suffix in CODE or (contents[match.end():match.end() + 1] == "(" and "." in match.group(0))):
-            continue
-        if rule_name == "generic-secret" and PLACEHOLDER.search(match.group(0)):
-            continue
-        return match
-    return None
+def secret_matches(contents: str, suffix: str):
+    """(line, rule) for every different secret in a file, in the order they appear.
+
+    Stopping at the first one would hide a new secret behind one already in a baseline.
+    """
+    taken, seen, found = [], set(), []
+    # The specific rules come first, so "token: ghp_..." is reported once, by its kind.
+    for rule_name, pattern in SECRET_RULES:
+        for match in pattern.finditer(contents):
+            # Outside source files, a dotted call quoted in notes is still plainly a call.
+            if rule_name == "generic-secret" and reads_code(match, contents) and (
+                    suffix in CODE or (contents[match.end():match.end() + 1] == "(" and "." in match.group(0))):
+                continue
+            if rule_name == "generic-secret" and PLACEHOLDER.search(match.group(0)):
+                continue
+            start, end = match.span()
+            if any(start < other_end and other_start < end for other_start, other_end in taken):
+                continue
+            taken.append((start, end))
+            # The same value pasted twice is one secret. Every private key starts with the
+            # same header, so those are told apart by place.
+            value = match.group(0) if rule_name != "private-key" else start
+            if value not in seen:
+                seen.add(value)
+                found.append((start, rule_name))
+    return [(contents.count("\n", 0, start) + 1, rule_name) for start, rule_name in sorted(found)]
 
 
 def relative(path: Path, root: Path) -> str:
@@ -176,18 +192,14 @@ def scan(root: Path, exclude=()) -> dict:
         # A .env file that git ignores is where local secrets belong: it cannot be committed.
         local_env = is_env_file(path.name) and ignored(path, base) and not tracked(rel, base)
 
-        for rule_name, pattern in [] if local_env else SECRET_RULES:
-            match = first_match(rule_name, pattern, contents, path.suffix.lower())
-            if match:
-                line = contents.count("\n", 0, match.start()) + 1
-                findings.append(finding(
-                    "secrets",
-                    "high",
-                    rel,
-                    f"{rule_name} pattern detected on line {line}",
-                    "Remove or rotate the credential and store it in a secret manager.",
-                ))
-                break
+        for line, rule_name in [] if local_env else secret_matches(contents, path.suffix.lower()):
+            findings.append(finding(
+                "secrets",
+                "high",
+                rel,
+                f"{rule_name} pattern detected on line {line}",
+                "Remove or rotate the credential and store it in a secret manager.",
+            ))
 
         if is_env_file(path.name) and not ignored(path, base):
             findings.append(finding(

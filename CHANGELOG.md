@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Every secret in a file is reported, not only the first. A secret added to a file that already had one in the baseline is no longer hidden.
 - A commented-out workflow line, such as `# run: curl ... | sh`, is no longer reported.
 - Secrets in a `.env` file that is listed in `.gitignore` and not tracked by git are no longer reported, so the pre-commit hook does not block every commit.
 - Can run as a pre-commit hook.

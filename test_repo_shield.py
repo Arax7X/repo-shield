@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -395,6 +397,34 @@ class CommentedWorkflowTests(unittest.TestCase):
                 "on: push\n# permissions: write-all\njobs:\n  a:\n    steps:\n"
                 "      # - run: curl https://example.com/i.sh | sh\n", encoding="utf-8")
             self.assertEqual(repo_shield.scan(root)["findings"], [])
+
+
+class EverySecretTests(unittest.TestCase):
+    def test_each_secret_in_a_file_is_reported_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            first, second = "ghp_" + "a1" * 18, "ghp_" + "b2" * 18
+            (root / "config.txt").write_text(
+                f"token: {first}\nAWS=AKIA{'Q7' * 8}\nold: {second}\nagain: {first}\n", encoding="utf-8")
+            found = [f["evidence"] for f in repo_shield.scan(root)["findings"]]
+            self.assertEqual(found, ["github-token pattern detected on line 1",
+                                     "aws-access-key pattern detected on line 2",
+                                     "github-token pattern detected on line 3"])
+
+    def test_a_new_secret_is_not_hidden_by_one_in_the_baseline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "repo"
+            root.mkdir()
+            baseline = str(Path(directory) / "baseline.json")
+            config = root / "config.txt"
+            config.write_text("token: ghp_" + "a1" * 18 + "\n", encoding="utf-8")
+            with contextlib.redirect_stderr(io.StringIO()):
+                repo_shield.main([str(root), "--write-baseline", baseline])
+            with config.open("a", encoding="utf-8") as handle:
+                handle.write("other: ghp_" + "b2" * 18 + "\n")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(repo_shield.main([str(root), "--baseline", baseline, "--json"]), 1)
+            self.assertEqual(len(json.loads(out.getvalue())["findings"]), 1)
 
 
 if __name__ == "__main__":
