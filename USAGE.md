@@ -41,8 +41,10 @@ Also finds Slack, Stripe live and npm tokens, `pull_request_target` checking out
 ## Excluding paths
 
 ```sh
-repo-shield . --exclude 'docs/*'
+repo-shield . --exclude docs --exclude '*.snap'
 ```
+
+A folder name leaves out everything in it. Repeat the option for more than one.
 
 Secret findings name the line. Google, AI service and database credentials are recognised.
 

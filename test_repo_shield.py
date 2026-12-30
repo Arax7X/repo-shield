@@ -164,6 +164,17 @@ class Exclude(unittest.TestCase):
             (Path(directory) / "docs" / "a.txt").write_text("token=abcdefghijklmnopqrstuvwxyz", encoding="utf-8")
             self.assertEqual(repo_shield.scan(Path(directory), ["docs/*"])["findings"], [])
 
+class ExcludeFolder(unittest.TestCase):
+    def test_a_folder_name_leaves_out_everything_in_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "docs" / "deep").mkdir(parents=True)
+            (root / "docs" / "deep" / "a.txt").write_text("token=abcdefghijklmnopqrstuvwxyz", encoding="utf-8")
+            (root / "docs.txt").write_text("token=abcdefghijklmnopqrstuvwxyz", encoding="utf-8")
+            for name in ("docs", "docs/", "./docs/", "docs/deep"):
+                found = [f["path"] for f in repo_shield.scan(root, [name])["findings"]]
+                self.assertEqual(found, ["docs.txt"], name)
+
 class FailOn(unittest.TestCase):
     def test_never_always_passes(self):
         import contextlib, io, sys, tempfile, repo_shield

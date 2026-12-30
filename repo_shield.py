@@ -102,6 +102,14 @@ def secret_matches(contents: str, suffix: str):
     return [(contents.count("\n", 0, start) + 1, rule_name) for start, rule_name in sorted(found)]
 
 
+def excluded(rel: str, patterns) -> bool:
+    """True when a pattern matches the path or a folder it is in, so "docs" covers docs/a.md."""
+    parts = rel.split("/")
+    prefixes = ["/".join(parts[:end]) for end in range(1, len(parts) + 1)]
+    patterns = [pattern.removeprefix("./").rstrip("/") for pattern in patterns]
+    return any(fnmatch(prefix, pattern) for prefix in prefixes for pattern in patterns)
+
+
 def relative(path: Path, root: Path) -> str:
     try:
         return path.relative_to(root).as_posix()
@@ -168,7 +176,7 @@ def scan(root: Path, exclude=()) -> dict:
             continue
 
         rel = relative(path, base)
-        if any(fnmatch(rel, pattern) for pattern in exclude):
+        if excluded(rel, exclude):
             continue
         files_scanned += 1
 
@@ -375,7 +383,7 @@ def main(argv=None) -> int:
     output.add_argument("--github", action="store_true", help="GitHub Actions annotations")
     output.add_argument("--sarif", action="store_true", help="for code scanning dashboards")
     parser.add_argument("--exclude", action="append", default=[], metavar="GLOB",
-                        help="skip matching paths, such as 'docs/*'; can be repeated")
+                        help="skip matching files and folders, such as docs or '*.md'; can be repeated")
     parser.add_argument("--fail-on", choices=["high", "medium", "low", "never"], default="high",
                         help="lowest severity that gives exit status 1")
     baseline = parser.add_mutually_exclusive_group()
