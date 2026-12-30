@@ -457,10 +457,11 @@ class AllowCommentTests(unittest.TestCase):
 class DatabaseHostTests(Scan):
     def test_a_host_that_only_starts_like_a_local_one_is_reported(self):
         url = "postgres://admin:S3cretPass9@{}:5432/prod\n"
+        rule = dict(repo_shield.SECRET_RULES)["database-password"]
         for host in ("db.internal", "db-prod.example.com", "localhost.example.com"):
-            self.assertTrue(repo_shield.SECRET_RULES[8][1].search(url.format(host)), host)
+            self.assertTrue(rule.search(url.format(host)), host)
         for host in ("db", "localhost", "127.0.0.1"):
-            self.assertFalse(repo_shield.SECRET_RULES[8][1].search(url.format(host)), host)
+            self.assertFalse(rule.search(url.format(host)), host)
 
 
 if __name__ == "__main__":
