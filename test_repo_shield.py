@@ -464,5 +464,12 @@ class DatabaseHostTests(Scan):
             self.assertFalse(rule.search(url.format(host)), host)
 
 
+class SlackWebhookTests(unittest.TestCase):
+    def test_a_webhook_address_is_a_secret(self):
+        url = "https://hooks.slack.com/services/" + "T01234567/B01234567/" + "a1B2" * 6
+        names = [name for name, rule in repo_shield.SECRET_RULES if rule.search(url)]
+        self.assertEqual(names, ["slack-webhook"])
+
+
 if __name__ == "__main__":
     unittest.main()

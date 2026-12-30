@@ -18,6 +18,7 @@ SECRET_RULES = [
     ("private-key", re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED |PGP )?PRIVATE KEY(?: BLOCK)?-----")),
     ("aws-access-key", re.compile(r"(?:AKIA|ASIA)[0-9A-Z]{16}")),
     ("slack-token", re.compile(r"xox[abposr]-[A-Za-z0-9-]{10,}")),
+    ("slack-webhook", re.compile(r"hooks\.slack\.com/services/T[A-Z0-9]{6,}/B[A-Z0-9]{6,}/[A-Za-z0-9]{20,}")),
     ("stripe-live-key", re.compile(r"(?:sk|rk)_live_[A-Za-z0-9]{20,}")),
     ("npm-token", re.compile(r"npm_[A-Za-z0-9]{36}")),
     ("google-api-key", re.compile(r"AIza[0-9A-Za-z_\-]{35}")),
