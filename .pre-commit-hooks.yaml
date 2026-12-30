@@ -1,0 +1,7 @@
+- id: repo-shield
+  name: Check for leaked secrets
+  entry: repo-shield
+  language: python
+  args: ["."]
+  pass_filenames: false
+  always_run: true
