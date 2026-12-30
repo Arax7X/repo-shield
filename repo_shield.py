@@ -216,6 +216,8 @@ def scan(root: Path, exclude=()) -> dict:
                         ))
 
         if ".github/workflows" in rel.replace("\\", "/"):
+            # A commented-out step does not run.
+            contents = re.sub(r"(?m)^[ \t]*#.*$", "", contents)
             if DOWNLOAD_AND_RUN.search(contents):
                 findings.append(finding(
                     "supply-chain",

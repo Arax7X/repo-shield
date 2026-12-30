@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A commented-out workflow line, such as `# run: curl ... | sh`, is no longer reported.
 - Secrets in a `.env` file that is listed in `.gitignore` and not tracked by git are no longer reported, so the pre-commit hook does not block every commit.
 - Can run as a pre-commit hook.
 - `--write-baseline` and `--baseline` report only findings that are new.
