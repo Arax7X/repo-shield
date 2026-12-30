@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A database password is reported when the host only starts like a local one, such as `db.internal`.
 - A comment with `repo-shield: allow` leaves out the secret on that line, for test values and examples.
 - `--exclude docs` and `--exclude docs/` leave out the whole folder. Before, they matched nothing.
 - Every secret in a file is reported, not only the first. A secret added to a file that already had one in the baseline is no longer hidden.
