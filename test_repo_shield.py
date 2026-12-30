@@ -368,5 +368,22 @@ class BaselineTests(unittest.TestCase):
             self.assertEqual(run("--baseline", known)[0], 2)
 
 
+class LocalEnvTests(unittest.TestCase):
+    def test_only_an_env_file_that_could_be_committed_is_read(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / ".gitignore").write_text(".env\n", encoding="utf-8")
+            (root / ".env").write_text("PASSWORD=abcdefghij1234\n", encoding="utf-8")
+            (root / ".env.example").write_text("PASSWORD=\n", encoding="utf-8")
+            git = ["git", "-C", directory]
+            subprocess.run([*git, "init", "-q"], check=True)
+            subprocess.run([*git, "add", ".gitignore", ".env.example"], check=True)
+            self.assertEqual(repo_shield.scan(root)["findings"], [])
+            subprocess.run([*git, "add", "-f", ".env"], check=True)
+            found = [f["path"] for f in repo_shield.scan(root)["findings"]]
+            self.assertEqual(found, [".env"])
+
+
 if __name__ == "__main__":
     unittest.main()

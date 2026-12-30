@@ -116,6 +116,23 @@ def ignored(path: Path, base: Path) -> bool:
     return result
 
 
+def tracked(rel: str, base: Path) -> bool:
+    """True when git's index lists the file, as after "git add -f". No git program is run."""
+    git = base / ".git"
+    try:
+        if git.is_file():
+            git = base / git.read_text(encoding="utf-8").removeprefix("gitdir:").strip()
+        data = (git / "index").read_bytes()
+    except (OSError, UnicodeDecodeError):
+        return False
+    # Version 4 shortens names, so nothing can be ruled out there.
+    if data[4:8] == b"\0\0\0\x04":
+        return True
+    name = rel.encode("utf-8", errors="surrogateescape")
+    # Each entry holds the length of the name, the name and a zero byte.
+    return min(len(name), 0xFFF).to_bytes(2, "big") + name + b"\0" in data
+
+
 def scan(root: Path, exclude=()) -> dict:
     root = root.resolve()
     if not root.exists():
@@ -156,7 +173,10 @@ def scan(root: Path, exclude=()) -> dict:
         except (OSError, PermissionError):
             continue
 
-        for rule_name, pattern in SECRET_RULES:
+        # A .env file that git ignores is where local secrets belong: it cannot be committed.
+        local_env = is_env_file(path.name) and ignored(path, base) and not tracked(rel, base)
+
+        for rule_name, pattern in [] if local_env else SECRET_RULES:
             match = first_match(rule_name, pattern, contents, path.suffix.lower())
             if match:
                 line = contents.count("\n", 0, match.start()) + 1
