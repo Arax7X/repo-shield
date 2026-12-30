@@ -74,12 +74,17 @@ def is_build_file(name: str) -> bool:
     return parts[-1] != "dockerignore" and (parts[0] in kinds or parts[-1] in kinds)
 
 
-def secret_matches(contents: str, suffix: str):
+# Written in a comment on the line of a made-up or harmless value.
+ALLOW = "repo-shield: allow"
+
+
+def secret_matches(contents: str, suffix: str, allowed: set):
     """(line, rule) for every different secret in a file, in the order they appear.
 
     Stopping at the first one would hide a new secret behind one already in a baseline.
     """
     taken, seen, found = [], set(), []
+    lines = contents.split("\n")
     # The specific rules come first, so "token: ghp_..." is reported once, by its kind.
     for rule_name, pattern in SECRET_RULES:
         for match in pattern.finditer(contents):
@@ -93,13 +98,17 @@ def secret_matches(contents: str, suffix: str):
             if any(start < other_end and other_start < end for other_start, other_end in taken):
                 continue
             taken.append((start, end))
+            number = contents.count("\n", 0, start)
+            if ALLOW in lines[number]:
+                allowed.add((number, start))
+                continue
             # The same value pasted twice is one secret. Every private key starts with the
             # same header, so those are told apart by place.
             value = match.group(0) if rule_name != "private-key" else start
             if value not in seen:
                 seen.add(value)
-                found.append((start, rule_name))
-    return [(contents.count("\n", 0, start) + 1, rule_name) for start, rule_name in sorted(found)]
+                found.append((start, number + 1, rule_name))
+    return [(line, rule_name) for _, line, rule_name in sorted(found)]
 
 
 def excluded(rel: str, patterns) -> bool:
@@ -163,6 +172,7 @@ def scan(root: Path, exclude=()) -> dict:
         raise FileNotFoundError(f"no such file or directory: {root}")
     findings = []
     files_scanned = 0
+    allowed_secrets = 0
     paths = [root] if root.is_file() else root.rglob("*")
     base = root.parent if root.is_file() else root
 
@@ -200,7 +210,8 @@ def scan(root: Path, exclude=()) -> dict:
         # A .env file that git ignores is where local secrets belong: it cannot be committed.
         local_env = is_env_file(path.name) and ignored(path, base) and not tracked(rel, base)
 
-        for line, rule_name in [] if local_env else secret_matches(contents, path.suffix.lower()):
+        allowed = set()
+        for line, rule_name in [] if local_env else secret_matches(contents, path.suffix.lower(), allowed):
             findings.append(finding(
                 "secrets",
                 "high",
@@ -208,6 +219,8 @@ def scan(root: Path, exclude=()) -> dict:
                 f"{rule_name} pattern detected on line {line}",
                 "Remove or rotate the credential and store it in a secret manager.",
             ))
+
+        allowed_secrets += len(allowed)
 
         if is_env_file(path.name) and not ignored(path, base):
             findings.append(finding(
@@ -303,6 +316,7 @@ def scan(root: Path, exclude=()) -> dict:
     return {
         "root": str(root),
         "files_scanned": files_scanned,
+        "allowed_secrets": allowed_secrets,
         "score": score,
         "findings": findings,
     }
@@ -396,6 +410,9 @@ def main(argv=None) -> int:
     except FileNotFoundError as error:
         print(f"Error: {error}", file=sys.stderr)
         return 2
+    if report["allowed_secrets"]:
+        # Said out loud, so that a comment cannot silently hide something.
+        print(f"Left out {report['allowed_secrets']} secret(s) marked \"{ALLOW}\"", file=sys.stderr)
     if args.write_baseline:
         keys = sorted(finding_key(item["path"], item) for report in [report] for item in report["findings"])
         try:

@@ -48,6 +48,16 @@ A folder name leaves out everything in it. Repeat the option for more than one.
 
 Secret findings name the line. Google, AI service and database credentials are recognised.
 
+## Allow one line
+
+Test data and examples can look like real secrets. Put `repo-shield: allow` in a comment on that line:
+
+```python
+FAKE_TOKEN = "..."  # repo-shield: allow
+```
+
+Only that line is left out, and the run says how many secrets were left out this way. When checking code you do not trust, read that number.
+
 ## Strictness
 
 `--fail-on medium` also fails on medium findings. `--fail-on never` only reports.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A comment with `repo-shield: allow` leaves out the secret on that line, for test values and examples.
 - `--exclude docs` and `--exclude docs/` leave out the whole folder. Before, they matched nothing.
 - Every secret in a file is reported, not only the first. A secret added to a file that already had one in the baseline is no longer hidden.
 - A commented-out workflow line, such as `# run: curl ... | sh`, is no longer reported.

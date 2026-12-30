@@ -438,5 +438,21 @@ class EverySecretTests(unittest.TestCase):
             self.assertEqual(len(json.loads(out.getvalue())["findings"]), 1)
 
 
+class AllowCommentTests(unittest.TestCase):
+    def test_a_marked_line_is_left_out_and_counted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            token = "ghp_" + "a1" * 18
+            (root / "a.py").write_text(
+                f'FAKE = "{token}"  # repo-shield: allow\nREAL = "{token}"\n', encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
+                repo_shield.main([str(root), "--json"])
+            report = json.loads(out.getvalue())
+            self.assertEqual([f["evidence"] for f in report["findings"]],
+                             ["github-token pattern detected on line 2"])
+            self.assertEqual(report["allowed_secrets"], 1)
+            self.assertIn("Left out 1 secret(s)", err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()
