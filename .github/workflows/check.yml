@@ -10,11 +10,15 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # The oldest version pyproject.toml allows, and the newest.
+        python: ["3.9", "3"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3"
+          python-version: ${{ matrix.python }}
       - run: python3 -m unittest test_repo_shield.py
       - run: python3 -m py_compile repo_shield.py
       - run: pip install . && repo-shield --help
