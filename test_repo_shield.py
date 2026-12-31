@@ -483,5 +483,23 @@ class NestedKeyTests(Scan):
             self.assertEqual(len(repo_shield.scan(root)["findings"]), 1)
 
 
+class PunctuatedPasswordTests(Scan):
+    def found(self, name, line):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / name).write_text(line + "\n")
+            return [f["evidence"].split()[0] for f in repo_shield.scan(Path(folder))["findings"]]
+
+    def test_a_quoted_password_with_punctuation_is_reported(self):
+        value = "Tr0ub4dor" + "&3horse!"
+        for name, line in (("a.py", 'DB_PASSWORD = "{}"'), ("a.json", '{{"password": "{}"}}'),
+                           ("a.go", "password := \"{}\""), ("a.yml", "  passwd: '{}'")):
+            self.assertEqual(self.found(name, line.format(value)), ["quoted-password"], line)
+
+    def test_templates_selectors_and_patterns_are_not(self):
+        for value in ("${DB_PASS_1}!", "{{ vault1 }}", "#login_password1!", "%s:%s@host1",
+                      "^(?=.*[0-9]).{8,}$", "input[name=pw1]", "ChangeMe123!", "Enter password 1!"):
+            self.assertEqual(self.found("a.py", 'password = "' + value + '"'), [], value)
+
+
 if __name__ == "__main__":
     unittest.main()

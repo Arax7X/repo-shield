@@ -36,6 +36,11 @@ SECRET_RULES = [
     # field names such as "token": "access_token" are left alone.
     ("generic-secret", re.compile(r"""(?i)(api[_-]?key|secret(?:[_-]?access)?[_-]?key|secret|token|password)["']\s*:\s*["'](?=[A-Za-z_\-/\.]*[0-9])[A-Za-z0-9_\-/\.]{12,}(?=["'])""")),
     ("generic-secret", re.compile(r"(?i)(api[_-]?key|secret(?:[_-]?access)?[_-]?key|secret|token|password)\s*[:=]\s*[\"']?[A-Za-z0-9_\-/\.]{12,}")),
+    # A quoted password with punctuation, which the rules above stop at. Brackets, slashes
+    # and colons are left out so that templates, patterns, selectors and paths do not count.
+    ("quoted-password", re.compile(
+        r"""(?i)(?:password|passwd|pwd)["']?[ \t]*(?::=|[:=])[ \t]*(["'])(?![$#.^])(?![^"'\n]*%[s(])"""
+        r"""(?=[^"'\s]*[A-Za-z])(?=[^"'\s]*[0-9])(?=[^"'\s]*[!@#$%^&*?~])[A-Za-z0-9!@#$%^&*+=?~_.\-]{8,}\1""")),
 ]
 
 
@@ -106,7 +111,7 @@ def secret_matches(contents: str, suffix: str, allowed: set):
             if (rule_name == "generic-secret" and "\n" in match.group(0)
                     and re.match(r"[ \t]*:(?:\s|$)", contents[match.end():match.end() + 80])):
                 continue
-            if rule_name == "generic-secret" and PLACEHOLDER.search(match.group(0)):
+            if rule_name in ("generic-secret", "quoted-password") and PLACEHOLDER.search(match.group(0)):
                 continue
             start, end = match.span()
             if any(start < other_end and other_start < end for other_start, other_end in taken):
