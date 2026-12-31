@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Postman API keys are reported.
 - Linear API keys are reported.
 - age secret keys are reported.
 - HashiCorp Vault tokens are reported.

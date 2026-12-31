@@ -35,6 +35,7 @@ SECRET_RULES = [
     ("vault-token", re.compile(r"\bhv[sb]\.[A-Za-z0-9_-]{24,}")),
     ("age-secret-key", re.compile(r"\bAGE-SECRET-KEY-1[0-9A-Z]{58}\b")),
     ("linear-key", re.compile(r"\blin_api_[A-Za-z0-9]{40}\b")),
+    ("postman-key", re.compile(r"\bPMAK-[a-f0-9]{24}-[a-f0-9]{34}\b")),
     ("database-password", re.compile(r"(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s/:@]+:(?![$<{*])[^\s/@]{4,}@(?!(?:localhost|127\.0\.0\.1|db)(?![\w.\-]))")),
     # "apiKey": "..." in JSON and dictionaries. A digit is required, so that
     # field names such as "token": "access_token" are left alone.
