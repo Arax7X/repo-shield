@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Docker, RubyGems, GitLab runner, Netlify, Supabase and PlanetScale tokens are found.
 - Google OAuth, Databricks, Pulumi and Doppler credentials are found.
 - Postman API keys are reported.
 - Linear API keys are reported.

@@ -41,6 +41,12 @@ SECRET_RULES = [
     ("databricks-token", re.compile(r"\bdapi[a-f0-9]{32}\b")),
     ("pulumi-token", re.compile(r"\bpul-[a-f0-9]{40}\b")),
     ("doppler-token", re.compile(r"\bdp\.pt\.[A-Za-z0-9]{43}\b")),
+    ("docker-token", re.compile(r"\bdckr_pat_[A-Za-z0-9_-]{27}")),
+    ("rubygems-key", re.compile(r"\brubygems_[a-f0-9]{48}\b")),
+    ("gitlab-runner-token", re.compile(r"\bglrt-[A-Za-z0-9_-]{20,}")),
+    ("netlify-token", re.compile(r"\bnfp_[A-Za-z0-9]{36,}\b")),
+    ("supabase-token", re.compile(r"\bsbp_[a-f0-9]{40}\b")),
+    ("planetscale-token", re.compile(r"\bpscale_(?:tkn|pw)_[A-Za-z0-9_-]{32,}")),
     ("database-password", re.compile(r"(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s/:@]+:(?![$<{*])[^\s/@]{4,}@(?!(?:localhost|127\.0\.0\.1|db)(?![\w.\-]))")),
     # "apiKey": "..." in JSON and dictionaries. A digit is required, so that
     # field names such as "token": "access_token" are left alone.
