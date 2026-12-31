@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Linear API keys are reported.
 - age secret keys are reported.
 - HashiCorp Vault tokens are reported.
 - Grafana service account tokens are reported.
