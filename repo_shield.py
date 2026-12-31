@@ -32,6 +32,7 @@ SECRET_RULES = [
     ("google-api-key", re.compile(r"AIza[0-9A-Za-z_\-]{35}")),
     ("ai-api-key", re.compile(r"sk-(?:ant-|proj-)[A-Za-z0-9_\-]{20,}")),
     ("grafana-token", re.compile(r"\bglsa_[A-Za-z0-9]{32}_[a-fA-F0-9]{8}\b")),
+    ("vault-token", re.compile(r"\bhv[sb]\.[A-Za-z0-9_-]{24,}")),
     ("database-password", re.compile(r"(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s/:@]+:(?![$<{*])[^\s/@]{4,}@(?!(?:localhost|127\.0\.0\.1|db)(?![\w.\-]))")),
     # "apiKey": "..." in JSON and dictionaries. A digit is required, so that
     # field names such as "token": "access_token" are left alone.
