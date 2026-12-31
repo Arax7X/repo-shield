@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- GitLab, Discord, SendGrid, PyPI, Shopify, DigitalOcean, Hugging Face and Telegram tokens are reported.
 - Slack webhook addresses are reported: anyone who has one can post to the channel.
 - A database password is reported when the host only starts like a local one, such as `db.internal`.
 - A comment with `repo-shield: allow` leaves out the secret on that line, for test values and examples.
