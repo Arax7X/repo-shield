@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Groq and Replicate API keys are found.
 - Atlassian, Notion, Figma, New Relic and Square keys are found.
 - Docker, RubyGems, GitLab runner, Netlify, Supabase and PlanetScale tokens are found.
 - Google OAuth, Databricks, Pulumi and Doppler credentials are found.
