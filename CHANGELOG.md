@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- age secret keys are reported.
 - HashiCorp Vault tokens are reported.
 - Grafana service account tokens are reported.
 - Quoted passwords with punctuation, such as `!` or `@`, are reported. Before, most strong passwords were missed.
