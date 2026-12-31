@@ -101,6 +101,11 @@ def secret_matches(contents: str, suffix: str, allowed: set):
             if rule_name == "generic-secret" and reads_code(match, contents) and (
                     suffix in CODE or (contents[match.end():match.end() + 1] == "(" and "." in match.group(0))):
                 continue
+            # In YAML, "serviceAccountToken:" followed by "expirationSeconds: 3600" on the next
+            # line is one key inside another, not a value.
+            if (rule_name == "generic-secret" and "\n" in match.group(0)
+                    and re.match(r"[ \t]*:(?:\s|$)", contents[match.end():match.end() + 80])):
+                continue
             if rule_name == "generic-secret" and PLACEHOLDER.search(match.group(0)):
                 continue
             start, end = match.span()

@@ -471,5 +471,17 @@ class SlackWebhookTests(unittest.TestCase):
         self.assertEqual(names, ["slack-webhook"])
 
 
+class NestedKeyTests(Scan):
+    def test_a_key_on_the_next_line_is_not_a_secret(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "pod.yaml").write_text(
+                "- serviceAccountToken:\n    expirationSeconds: 3600\n"
+                "password:\n  secretKeyRef:\n    name: db\n")
+            self.assertEqual(repo_shield.scan(root)["findings"], [])
+            (root / "pod.yaml").write_text("password:\n  " + "a1b2c3d4" * 2 + "\n")
+            self.assertEqual(len(repo_shield.scan(root)["findings"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

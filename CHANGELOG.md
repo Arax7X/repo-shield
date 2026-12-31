@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A YAML key on the line after `token:` or `password:`, such as `expirationSeconds` in a Kubernetes manifest, is no longer reported as a secret.
 - GitLab, Discord, SendGrid, PyPI, Shopify, DigitalOcean, Hugging Face and Telegram tokens are reported.
 - Slack webhook addresses are reported: anyone who has one can post to the channel.
 - A database password is reported when the host only starts like a local one, such as `db.internal`.
