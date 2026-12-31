@@ -36,6 +36,11 @@ SECRET_RULES = [
     ("age-secret-key", re.compile(r"\bAGE-SECRET-KEY-1[0-9A-Z]{58}\b")),
     ("linear-key", re.compile(r"\blin_api_[A-Za-z0-9]{40}\b")),
     ("postman-key", re.compile(r"\bPMAK-[a-f0-9]{24}-[a-f0-9]{34}\b")),
+    ("google-oauth-token", re.compile(r"\bya29\.[A-Za-z0-9_-]{30,}")),
+    ("google-client-secret", re.compile(r"\bGOCSPX-[A-Za-z0-9_-]{28}")),
+    ("databricks-token", re.compile(r"\bdapi[a-f0-9]{32}\b")),
+    ("pulumi-token", re.compile(r"\bpul-[a-f0-9]{40}\b")),
+    ("doppler-token", re.compile(r"\bdp\.pt\.[A-Za-z0-9]{43}\b")),
     ("database-password", re.compile(r"(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s/:@]+:(?![$<{*])[^\s/@]{4,}@(?!(?:localhost|127\.0\.0\.1|db)(?![\w.\-]))")),
     # "apiKey": "..." in JSON and dictionaries. A digit is required, so that
     # field names such as "token": "access_token" are left alone.

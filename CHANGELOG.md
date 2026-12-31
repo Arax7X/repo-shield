@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Google OAuth, Databricks, Pulumi and Doppler credentials are found.
 - Postman API keys are reported.
 - Linear API keys are reported.
 - age secret keys are reported.
