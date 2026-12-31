@@ -47,6 +47,11 @@ SECRET_RULES = [
     ("netlify-token", re.compile(r"\bnfp_[A-Za-z0-9]{36,}\b")),
     ("supabase-token", re.compile(r"\bsbp_[a-f0-9]{40}\b")),
     ("planetscale-token", re.compile(r"\bpscale_(?:tkn|pw)_[A-Za-z0-9_-]{32,}")),
+    ("atlassian-token", re.compile(r"\bATATT3[A-Za-z0-9_=-]{50,}")),
+    ("notion-token", re.compile(r"\bntn_[A-Za-z0-9]{40,}\b")),
+    ("figma-token", re.compile(r"\bfigd_[A-Za-z0-9_-]{40,}")),
+    ("newrelic-key", re.compile(r"\bNRAK-[A-Z0-9]{27}\b")),
+    ("square-token", re.compile(r"\bsq0(?:atp-[A-Za-z0-9_-]{22}|csp-[A-Za-z0-9_-]{43})")),
     ("database-password", re.compile(r"(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s/:@]+:(?![$<{*])[^\s/@]{4,}@(?!(?:localhost|127\.0\.0\.1|db)(?![\w.\-]))")),
     # "apiKey": "..." in JSON and dictionaries. A digit is required, so that
     # field names such as "token": "access_token" are left alone.
