@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Redirected output on Windows no longer crashes on names with letters outside its codepage.
 - Cutting the output short, as with `| head`, no longer ends in an error.
 - Dependency names one typo away from popular packages are reported.
 - Automatic approval of every tool server in a repository is reported.
