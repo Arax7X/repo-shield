@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Dependency names one typo away from popular packages are reported.
 - Automatic approval of every tool server in a repository is reported.
 - Usage lists the AI agent checks.
 - Characters that reorder how source code is displayed are reported.
