@@ -54,6 +54,7 @@ SECRET_RULES = [
     ("square-token", re.compile(r"\bsq0(?:atp-[A-Za-z0-9_-]{22}|csp-[A-Za-z0-9_-]{43})")),
     ("groq-key", re.compile(r"\bgsk_[A-Za-z0-9]{52}\b")),
     ("replicate-token", re.compile(r"\br8_[A-Za-z0-9]{37}\b")),
+    ("teams-webhook", re.compile(r"https://[A-Za-z0-9-]+\.webhook\.office\.com/webhookb2/[A-Za-z0-9@/_-]{40,}")),
     ("database-password", re.compile(r"(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s/:@]+:(?![$<{*])[^\s/@]{4,}@(?!(?:localhost|127\.0\.0\.1|db)(?![\w.\-]))")),
     # "apiKey": "..." in JSON and dictionaries. A digit is required, so that
     # field names such as "token": "access_token" are left alone.

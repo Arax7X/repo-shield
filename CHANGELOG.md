@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finds Microsoft Teams webhook URLs.
 - Groq and Replicate API keys are found.
 - Atlassian, Notion, Figma, New Relic and Square keys are found.
 - Docker, RubyGems, GitLab runner, Netlify, Supabase and PlanetScale tokens are found.
