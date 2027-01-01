@@ -248,6 +248,18 @@ def agent_findings(rel: str, contents: str) -> list:
     def report(severity, evidence, advice):
         found.append(finding("ai-agent", severity, rel, evidence, advice))
 
+    servers = data.get("mcpServers")
+    for name, server in (servers.items() if isinstance(servers, dict) else ()):
+        if not isinstance(server, dict):
+            continue
+        command = Path(str(server.get("command", ""))).name
+        words = [str(word) for word in server.get("args", []) if isinstance(word, str)]
+        if command in ("npx", "uvx", "bunx"):
+            package = next((word for word in words if not word.startswith("-")), "")
+            if package and not re.search(r"(?<!^)(@|==)\d", package):
+                report("medium", f"Server {name} downloads {package} without a fixed version",
+                       "Pin the version, so a new release cannot change what runs.")
+
     permissions = data.get("permissions")
     if isinstance(permissions, dict):
         if permissions.get("defaultMode") == "bypassPermissions":
