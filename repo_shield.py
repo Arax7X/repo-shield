@@ -4,6 +4,7 @@ import json
 import re
 import stat
 import sys
+from bisect import bisect_left, insort
 from collections import Counter
 from fnmatch import fnmatch
 from pathlib import Path
@@ -136,6 +137,8 @@ def secret_matches(contents: str, suffix: str, allowed: set):
     """
     taken, seen, found = [], set(), []
     lines = contents.split("\n")
+    # Looked up by position, so that a file with very many matches is not counted over and over.
+    newlines = [match.start() for match in re.finditer("\n", contents)]
     # The specific rules come first, so "token: ghp_..." is reported once, by its kind.
     for rule_name, pattern in SECRET_RULES:
         for match in pattern.finditer(contents):
@@ -151,10 +154,12 @@ def secret_matches(contents: str, suffix: str, allowed: set):
             if rule_name in ("generic-secret", "quoted-password") and PLACEHOLDER.search(match.group(0)):
                 continue
             start, end = match.span()
-            if any(start < other_end and other_start < end for other_start, other_end in taken):
+            # Taken spans never overlap, so only the one before "end" can reach this one.
+            before = bisect_left(taken, (end,))
+            if before and taken[before - 1][1] > start:
                 continue
-            taken.append((start, end))
-            number = contents.count("\n", 0, start)
+            insort(taken, (start, end))
+            number = bisect_left(newlines, start)
             if ALLOW in lines[number]:
                 allowed.add((number, start))
                 continue
