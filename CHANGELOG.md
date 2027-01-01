@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Usage covers --history.
 - --history finds secrets that a later commit removed.
 - Lock files that download over plain http are reported.
 - Dependencies fetched from git or a URL without a commit hash are reported.

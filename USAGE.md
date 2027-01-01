@@ -6,6 +6,7 @@ RepoShield is a defensive, offline supply-chain preflight scanner for source rep
 
 - Secret-like tokens and private-key headers
 - npm lifecycle scripts
+- Dependencies fetched from git or a URL, and lock files that download over plain http
 - Workflows that download and pipe content into shells
 - GitHub Actions `write-all` permissions
 - Remote Docker `ADD`/`RUN` instructions
@@ -17,7 +18,10 @@ RepoShield is a defensive, offline supply-chain preflight scanner for source rep
 ```bash
 python3 repo_shield.py .
 python3 repo_shield.py ./project --json
+python3 repo_shield.py . --history
 ```
+
+`--history` also searches every past commit. It runs `git log`, so git must be installed.
 
 Try it against the bundled suspicious package fixture:
 
