@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finds Mailchimp keys.
 - Finds Slack app tokens.
 - Finds passwords in JDBC URLs.
 - Finds Azure shared access signatures.
