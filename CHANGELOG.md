@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A placeholder default such as `${PASSWORD:-changeme}` is no longer reported.
 - Finds a workflow download piped to a shell when the command goes over two lines.
 - Finds secrets written with a type, such as `api_key: str = "..."`.
 - Finds values set with `:=`, as in Go.

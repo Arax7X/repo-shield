@@ -101,7 +101,7 @@ def reads_code(match, contents: str) -> bool:
     return after in ("(", "[") or bool(dotted) or (value.isidentifier() and not any(c.isdigit() for c in value))
 
 
-PLACEHOLDER = re.compile(r"(?i)[:=]\s*[\"']?(?:your[_-]|change[_-]?me|replace[_-]?(?:me|with)|example[_-]|x{8,}|\.{3,})")
+PLACEHOLDER = re.compile(r"(?i)[:=]-?\s*[\"']?(?:your[_-]|change[_-]?me|replace[_-]?(?:me|with)|example[_-]|x{8,}|\.{3,})")
 
 
 def read_text(path: Path) -> str:
