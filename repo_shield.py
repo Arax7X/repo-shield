@@ -395,6 +395,14 @@ def scan(root: Path, exclude=()) -> dict:
 
         findings.extend(agent_findings(rel, contents))
 
+        # "Tag" characters are invisible to people but read by AI assistants. Flag emoji use them too.
+        hidden = re.search("[\U000e0000-\U000e007f]", re.sub("\U0001f3f4[\U000e0020-\U000e007e]+\U000e007f", "", contents))
+        if hidden:
+            findings.append(finding(
+                "ai-agent", "high", rel, "Invisible text that an AI assistant would read",
+                "Delete the hidden characters and check who added them.",
+            ))
+
         if path.name == "package.json":
             try:
                 package = json.loads(contents)

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Invisible text that an AI assistant would read is reported.
 - Agent hooks that download and run a script are reported.
 - Agent tool servers reached without encryption are reported.
 - Agent tool servers downloaded without a fixed version are reported.
