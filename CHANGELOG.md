@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finds Stripe webhook secrets.
 - Finds Microsoft Teams webhook URLs.
 - Groq and Replicate API keys are found.
 - Atlassian, Notion, Figma, New Relic and Square keys are found.
