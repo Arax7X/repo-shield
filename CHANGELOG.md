@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finds passwords in JDBC URLs.
 - Finds Azure shared access signatures.
 - Finds Azure storage keys.
 - Finds Stripe webhook secrets.
