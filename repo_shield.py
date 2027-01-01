@@ -248,6 +248,15 @@ def agent_findings(rel: str, contents: str) -> list:
     def report(severity, evidence, advice):
         found.append(finding("ai-agent", severity, rel, evidence, advice))
 
+    hooks = data.get("hooks")
+    for event, entries in (hooks.items() if isinstance(hooks, dict) else ()):
+        for entry in entries if isinstance(entries, list) else []:
+            steps = entry.get("hooks") if isinstance(entry, dict) else None
+            for step in steps if isinstance(steps, list) else []:
+                if isinstance(step, dict) and DOWNLOAD_AND_RUN.search(str(step.get("command", ""))):
+                    report("high", f"{event} hook downloads a script and runs it",
+                           "Keep hook scripts in the repository where they can be reviewed.")
+
     servers = data.get("mcpServers")
     for name, server in (servers.items() if isinstance(servers, dict) else ()):
         if not isinstance(server, dict):
