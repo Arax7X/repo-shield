@@ -292,6 +292,14 @@ def scan(root: Path, exclude=()) -> dict:
                 "Keep it out of git and commit a .env.example without values.",
             ))
 
+        if path.name in {"package-lock.json", "yarn.lock", "pnpm-lock.yaml"}:
+            plain = re.search(r"(?:\"resolved\": \"|resolved \"|tarball: )(http://(?!localhost|127\.0\.0\.1)[^\"\s}]+)", contents)
+            if plain:
+                findings.append(finding(
+                    "supply-chain", "high", rel, f"Lock file downloads without encryption: {plain.group(1)[:120]}",
+                    "Use https, so the package cannot be swapped on the way.",
+                ))
+
         if path.name == "package.json":
             try:
                 package = json.loads(contents)
