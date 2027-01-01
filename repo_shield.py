@@ -267,7 +267,8 @@ def agent_findings(rel: str, contents: str) -> list:
             report("high", f"Server {name} is reached without encryption",
                    "Use https, or anyone on the network can read and change what the agent is told.")
         command = Path(str(server.get("command", ""))).name
-        words = [str(word) for word in server.get("args", []) if isinstance(word, str)]
+        args = server.get("args")
+        words = [word for word in (args if isinstance(args, list) else []) if isinstance(word, str)]
         if command in ("npx", "uvx", "bunx"):
             package = next((word for word in words if not word.startswith("-")), "")
             if package and not re.search(r"(?<!^)(@|==)\d", package):

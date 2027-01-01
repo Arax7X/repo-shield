@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- An `args` value that is not a list no longer stops the scan.
 - Redirected output on Windows no longer crashes on names with letters outside its codepage.
 - Cutting the output short, as with `| head`, no longer ends in an error.
 - Dependency names one typo away from popular packages are reported.
