@@ -5,6 +5,9 @@ RepoShield is a defensive, offline supply-chain preflight scanner for source rep
 ## Checks
 
 - Secret-like tokens and private-key headers
+- AI agent settings that skip approval or allow any shell command
+- Agent tool servers without a fixed version or reached over plain http, and hooks that run downloads
+- Invisible or display-reordering characters that hide instructions from reviewers
 - npm lifecycle scripts
 - Dependencies fetched from git or a URL, and lock files that download over plain http
 - Workflows that download and pipe content into shells
