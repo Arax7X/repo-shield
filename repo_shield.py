@@ -65,11 +65,11 @@ SECRET_RULES = [
     # "apiKey": "..." in JSON and dictionaries. A digit is required, so that
     # field names such as "token": "access_token" are left alone.
     ("generic-secret", re.compile(r"""(?i)(api[_-]?key|secret(?:[_-]?access)?[_-]?key|secret|token|password)["']\s*:\s*["'](?=[A-Za-z_\-/\.]*[0-9])[A-Za-z0-9_\-/\.]{12,}(?=["'])""")),
-    ("generic-secret", re.compile(r"(?i)(api[_-]?key|secret(?:[_-]?access)?[_-]?key|secret|token|password)\s*(?::=|[:=])\s*[\"']?[A-Za-z0-9_\-/\.]{12,}")),
+    ("generic-secret", re.compile(r"(?i)(api[_-]?key|secret(?:[_-]?access)?[_-]?key|secret|token|password)(?:(?:[ \t]*:[ \t]*|[ \t]+)(?:str|[Ss]tring)(?=[ \t]*=))?\s*(?::=|[:=])\s*[\"']?[A-Za-z0-9_\-/\.]{12,}")),
     # A quoted password with punctuation, which the rules above stop at. Brackets, slashes
     # and colons are left out so that templates, patterns, selectors and paths do not count.
     ("quoted-password", re.compile(
-        r"""(?i)(?:password|passwd|pwd)["']?[ \t]*(?::=|[:=])[ \t]*(["'])(?![$#.^])(?![^"'\n]*%[s(])"""
+        r"""(?i)(?:password|passwd|pwd)["']?(?:(?:[ \t]*:[ \t]*|[ \t]+)(?:str|string)(?=[ \t]*=))?[ \t]*(?::=|[:=])[ \t]*(["'])(?![$#.^])(?![^"'\n]*%[s(])"""
         r"""(?=[^"'\s]*[A-Za-z])(?=[^"'\s]*[0-9])(?=[^"'\s]*[!@#$%^&*?~])[A-Za-z0-9!@#$%^&*+=?~_.\-]{8,}\1""")),
 ]
 
