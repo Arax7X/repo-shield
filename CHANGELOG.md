@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finds values set with `:=`, as in Go.
 - Reads UTF-16 files, which PowerShell writes, and files that start with a byte order mark.
 - Finds Mailchimp keys.
 - Finds Slack app tokens.
