@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Agent settings that skip approval or allow any command are reported.
 - Usage covers --history.
 - --history finds secrets that a later commit removed.
 - Lock files that download over plain http are reported.

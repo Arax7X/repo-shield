@@ -228,6 +228,38 @@ def tracked(rel: str, base: Path) -> bool:
     return min(len(name), 0xFFF).to_bytes(2, "big") + name + b"\0" in data
 
 
+AGENT_FILES = {".mcp.json", "mcp.json", "claude_desktop_config.json"}
+
+
+def agent_findings(rel: str, contents: str) -> list:
+    """Settings that let an AI coding agent do more than a reviewer would expect."""
+    path = Path(rel)
+    if path.name not in AGENT_FILES and not (path.parent.name == ".claude"
+                                              and path.name.startswith("settings") and path.suffix == ".json"):
+        return []
+    try:
+        data = json.loads(contents)
+    except (ValueError, RecursionError):
+        return []
+    if not isinstance(data, dict):
+        return []
+    found = []
+
+    def report(severity, evidence, advice):
+        found.append(finding("ai-agent", severity, rel, evidence, advice))
+
+    permissions = data.get("permissions")
+    if isinstance(permissions, dict):
+        if permissions.get("defaultMode") == "bypassPermissions":
+            report("high", "Agent runs every action without asking",
+                   "Remove bypassPermissions so a person approves risky actions.")
+        allowed = permissions.get("allow")
+        if isinstance(allowed, list) and any(rule in ("Bash", "Bash(*)") for rule in allowed):
+            report("high", "Agent may run any shell command",
+                   "Allow only the commands the project needs.")
+    return found
+
+
 def scan_history(root: Path, exclude=()) -> list:
     """Secrets that were committed at any time, even if a later commit removed them."""
     # The repository's own settings must not be able to start other programs.
@@ -335,6 +367,8 @@ def scan(root: Path, exclude=()) -> dict:
                     "supply-chain", "high", rel, f"Lock file downloads without encryption: {plain.group(1)[:120]}",
                     "Use https, so the package cannot be swapped on the way.",
                 ))
+
+        findings.extend(agent_findings(rel, contents))
 
         if path.name == "package.json":
             try:
