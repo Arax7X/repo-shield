@@ -104,6 +104,13 @@ def reads_code(match, contents: str) -> bool:
 PLACEHOLDER = re.compile(r"(?i)[:=]\s*[\"']?(?:your[_-]|change[_-]?me|replace[_-]?(?:me|with)|example[_-]|x{8,}|\.{3,})")
 
 
+def read_text(path: Path) -> str:
+    """The text of a file saved as UTF-8 or, as Windows PowerShell does, UTF-16."""
+    data = path.read_bytes()
+    encoding = "utf-16" if data[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
+    return data.decode(encoding, errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+
+
 def is_env_file(name: str) -> bool:
     """.env and .env.prod, but not the example files that are meant to be committed."""
     if name != ".env" and not name.startswith(".env."):
@@ -188,7 +195,7 @@ def finding(category: str, severity: str, path: str, evidence: str, recommendati
 def ignored(path: Path, base: Path) -> bool:
     """A simple reading of the top .gitignore, enough for the usual env entries."""
     try:
-        lines = (base / ".gitignore").read_text(encoding="utf-8", errors="replace").splitlines()
+        lines = read_text(base / ".gitignore").splitlines()
     except OSError:
         return False
     result = False
@@ -252,7 +259,7 @@ def scan(root: Path, exclude=()) -> dict:
                     "Unexpected executable file mode",
                     "Confirm the executable bit is intentional and investigate unexpected binaries.",
                     ))
-            contents = path.read_text(encoding="utf-8", errors="replace")
+            contents = read_text(path)
         except (OSError, PermissionError):
             continue
 

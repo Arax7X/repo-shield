@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Reads UTF-16 files, which PowerShell writes, and files that start with a byte order mark.
 - Finds Mailchimp keys.
 - Finds Slack app tokens.
 - Finds passwords in JDBC URLs.
