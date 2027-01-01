@@ -11,7 +11,7 @@ requires-python = ">=3.9"
 license = { file = "LICENSE" }
 
 [project.scripts]
-repo-shield = "repo_shield:main"
+repo-shield = "repo_shield:run"
 
 [tool.setuptools]
 py-modules = ["repo_shield"]
