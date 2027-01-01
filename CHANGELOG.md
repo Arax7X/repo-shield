@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finds a workflow download piped to a shell when the command goes over two lines.
 - Finds secrets written with a type, such as `api_key: str = "..."`.
 - Finds values set with `:=`, as in Go.
 - Reads UTF-16 files, which PowerShell writes, and files that start with a byte order mark.

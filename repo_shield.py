@@ -307,7 +307,10 @@ def scan(root: Path, exclude=()) -> dict:
         if ".github/workflows" in rel.replace("\\", "/"):
             # A commented-out step does not run.
             contents = re.sub(r"(?m)^[ \t]*#.*$", "", contents)
-            if DOWNLOAD_AND_RUN.search(contents):
+            # A command may go on to the next line after a backslash or a pipe.
+            commands = re.sub(r"\\\n[ \t]*", " ", contents)
+            commands = re.sub(r"(?m)^(.*\b(?:curl|wget)\b.*(?<!\|)\|)[ \t]*\n[ \t]*", r"\1 ", commands)
+            if DOWNLOAD_AND_RUN.search(commands):
                 findings.append(finding(
                     "supply-chain",
                     "high",
