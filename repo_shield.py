@@ -57,6 +57,7 @@ SECRET_RULES = [
     ("teams-webhook", re.compile(r"https://[A-Za-z0-9-]+\.webhook\.office\.com/webhookb2/[A-Za-z0-9@/_-]{40,}")),
     ("stripe-webhook-secret", re.compile(r"\bwhsec_[A-Za-z0-9]{32,}")),
     ("azure-storage-key", re.compile(r"\bAccountKey=[A-Za-z0-9+/]{80,}={0,2}")),
+    ("azure-sas-signature", re.compile(r"\bsv=\d{4}[^\s\x22\x27]*&sig=[A-Za-z0-9%+/=]{40,}")),
     ("database-password", re.compile(r"(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s/:@]+:(?![$<{*])[^\s/@]{4,}@(?!(?:localhost|127\.0\.0\.1|db)(?![\w.\-]))")),
     # "apiKey": "..." in JSON and dictionaries. A digit is required, so that
     # field names such as "token": "access_token" are left alone.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finds Azure shared access signatures.
 - Finds Azure storage keys.
 - Finds Stripe webhook secrets.
 - Finds Microsoft Teams webhook URLs.
