@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Characters that reorder how source code is displayed are reported.
 - Invisible text that an AI assistant would read is reported.
 - Agent hooks that download and run a script are reported.
 - Agent tool servers reached without encryption are reported.

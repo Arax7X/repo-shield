@@ -395,6 +395,13 @@ def scan(root: Path, exclude=()) -> dict:
 
         findings.extend(agent_findings(rel, contents))
 
+        # These reorder how code is shown, so a reviewer reads something else than what runs.
+        if path.suffix.lower() in CODE and re.search("[\u202a-\u202e\u2066-\u2069]", contents):
+            findings.append(finding(
+                "supply-chain", "high", rel, "Source code contains characters that reorder how it is displayed",
+                "Remove them, or write them as escapes inside strings.",
+            ))
+
         # "Tag" characters are invisible to people but read by AI assistants. Flag emoji use them too.
         hidden = re.search("[\U000e0000-\U000e007f]", re.sub("\U0001f3f4[\U000e0020-\U000e007e]+\U000e007f", "", contents))
         if hidden:
