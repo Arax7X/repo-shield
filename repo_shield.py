@@ -289,6 +289,29 @@ def agent_findings(rel: str, contents: str) -> list:
     return found
 
 
+POPULAR = ("react", "lodash", "express", "axios", "chalk", "typescript", "webpack", "commander",
+           "moment", "request", "dotenv", "eslint", "prettier", "mongoose", "jsonwebtoken")
+NOT_LOOKALIKES = {"preact"}
+
+
+def lookalike(name: str):
+    """The popular package this name is one typo away from, or None."""
+    if name in POPULAR or name in NOT_LOOKALIKES:
+        return None
+    for real in POPULAR:
+        if abs(len(name) - len(real)) > 1:
+            continue
+        start = 0
+        while start < min(len(name), len(real)) and name[start] == real[start]:
+            start += 1
+        a, b = name[start:], real[start:]
+        # One letter added, dropped or changed, or two neighbours swapped.
+        if (a[1:] == b or a == b[1:] or a[1:] == b[1:]
+                or (len(a) > 1 and len(b) > 1 and a[1] + a[0] + a[2:] == b)):
+            return real
+    return None
+
+
 def scan_history(root: Path, exclude=()) -> list:
     """Secrets that were committed at any time, even if a later commit removed them."""
     # The repository's own settings must not be able to start other programs.
@@ -423,6 +446,12 @@ def scan(root: Path, exclude=()) -> dict:
                 wanted = package.get(field) if isinstance(package, dict) else None
                 for name, version in (wanted.items() if isinstance(wanted, dict) else ()):
                     spec = str(version)
+                    real = lookalike(name)
+                    if real:
+                        findings.append(finding(
+                            "supply-chain", "medium", rel, f"{name} looks like a misspelling of {real}",
+                            "Check that this is the package you meant to install.",
+                        ))
                     remote = re.match(r"(git(\+\w+)?:|https?:|github:)|[\w-]+/[\w.-]+(#|$)", spec)
                     if remote and not re.search(r"#[0-9a-f]{40}$", spec):
                         findings.append(finding(
