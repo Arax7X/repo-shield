@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finds Slack app tokens.
 - Finds passwords in JDBC URLs.
 - Finds Azure shared access signatures.
 - Finds Azure storage keys.

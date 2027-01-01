@@ -59,6 +59,7 @@ SECRET_RULES = [
     ("azure-storage-key", re.compile(r"\bAccountKey=[A-Za-z0-9+/]{80,}={0,2}")),
     ("azure-sas-signature", re.compile(r"\bsv=\d{4}[^\s\x22\x27]*&sig=[A-Za-z0-9%+/=]{40,}")),
     ("jdbc-password", re.compile(r"\bjdbc:[a-z0-9]+:[^\s\x22\x27]*[?&;]password=[^&;\s\x22\x27$<{]{4,}")),
+    ("slack-app-token", re.compile(r"\bxapp-\d-[A-Z0-9]+-\d+-[A-Za-z0-9]{32,}")),
     ("database-password", re.compile(r"(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s/:@]+:(?![$<{*])[^\s/@]{4,}@(?!(?:localhost|127\.0\.0\.1|db)(?![\w.\-]))")),
     # "apiKey": "..." in JSON and dictionaries. A digit is required, so that
     # field names such as "token": "access_token" are left alone.
