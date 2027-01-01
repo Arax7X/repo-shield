@@ -273,6 +273,10 @@ def agent_findings(rel: str, contents: str) -> list:
                 report("medium", f"Server {name} downloads {package} without a fixed version",
                        "Pin the version, so a new release cannot change what runs.")
 
+    if data.get("enableAllProjectMcpServers") is True:
+        report("high", "Every tool server listed in the repository is approved automatically",
+               "Approve servers one by one, so a new one cannot start unnoticed.")
+
     permissions = data.get("permissions")
     if isinstance(permissions, dict):
         if permissions.get("defaultMode") == "bypassPermissions":
