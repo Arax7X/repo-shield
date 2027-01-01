@@ -297,6 +297,16 @@ def scan(root: Path, exclude=()) -> dict:
                 package = json.loads(contents)
             except (json.JSONDecodeError, RecursionError):
                 package = {}
+            for field in ("dependencies", "devDependencies", "optionalDependencies"):
+                wanted = package.get(field) if isinstance(package, dict) else None
+                for name, version in (wanted.items() if isinstance(wanted, dict) else ()):
+                    spec = str(version)
+                    remote = re.match(r"(git(\+\w+)?:|https?:|github:)|[\w-]+/[\w.-]+(#|$)", spec)
+                    if remote and not re.search(r"#[0-9a-f]{40}$", spec):
+                        findings.append(finding(
+                            "supply-chain", "medium", rel, f"{name} is fetched from {spec.split('#')[0][:120]}",
+                            "Use a registry version, or pin the full commit hash.",
+                        ))
             scripts = package.get("scripts", {}) if isinstance(package, dict) else {}
             if isinstance(scripts, dict):
                 for name, command in scripts.items():
