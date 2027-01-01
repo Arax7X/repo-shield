@@ -3,6 +3,7 @@ import argparse
 import json
 import re
 import stat
+import subprocess
 import sys
 from bisect import bisect_left, insort
 from collections import Counter
@@ -225,6 +226,41 @@ def tracked(rel: str, base: Path) -> bool:
     name = rel.encode("utf-8", errors="surrogateescape")
     # Each entry holds the length of the name, the name and a zero byte.
     return min(len(name), 0xFFF).to_bytes(2, "big") + name + b"\0" in data
+
+
+def scan_history(root: Path, exclude=()) -> list:
+    """Secrets that were committed at any time, even if a later commit removed them."""
+    # The repository's own settings must not be able to start other programs.
+    command = ["git", "-c", "core.fsmonitor=false", "-c", "log.showSignature=false", "-C", str(root), "log",
+               "--all", "-p", "--unified=0", "--no-color", "--no-ext-diff", "--no-textconv", "--format=commit %H"]
+    done = subprocess.run(command, capture_output=True)
+    if done.returncode:
+        raise ValueError(done.stderr.decode(errors="replace").strip() or "git log failed")
+    added = {}
+    commit = path = ""
+    in_header = False
+    for line in done.stdout.decode(errors="replace").split("\n"):
+        if line.startswith("commit "):
+            commit, in_header = line.split()[1], False
+        elif line.startswith("diff --git "):
+            in_header = True
+        elif in_header and line.startswith("+++ "):
+            path = line[4:].removeprefix("b/").rstrip("\t")
+        elif line.startswith("@@"):
+            in_header = False
+        elif not in_header and line.startswith("+") and not excluded(path, exclude):
+            added.setdefault((commit, path), []).append(line[1:])
+    findings = []
+    for (commit, path), lines in added.items():
+        name = Path(path)
+        if name.name.startswith("test_") and name.suffix == ".py":
+            continue
+        for rule_name in sorted({rule for _, rule in secret_matches("\n".join(lines), name.suffix.lower(), set())}):
+            findings.append(finding(
+                "history", "high", path, f"{rule_name} pattern added in commit {commit[:12]}",
+                "Rotate the credential: deleting the line does not remove it from git history.",
+            ))
+    return findings
 
 
 def scan(root: Path, exclude=()) -> dict:
@@ -480,6 +516,8 @@ def main(argv=None) -> int:
     output.add_argument("--sarif", action="store_true", help="for code scanning dashboards")
     parser.add_argument("--exclude", action="append", default=[], metavar="GLOB",
                         help="skip matching files and folders, such as docs or '*.md'; can be repeated")
+    parser.add_argument("--history", action="store_true",
+                        help="also search every past commit (runs git)")
     parser.add_argument("--fail-on", choices=["high", "medium", "low", "never"], default="high",
                         help="lowest severity that gives exit status 1")
     baseline = parser.add_mutually_exclusive_group()
@@ -489,7 +527,11 @@ def main(argv=None) -> int:
 
     try:
         report = scan(Path(args.root), args.exclude)
-    except FileNotFoundError as error:
+        if args.history:
+            report["findings"] += scan_history(Path(args.root), args.exclude)
+            report["score"] = max(0, 100 - sum({"high": 15, "medium": 8, "low": 3}[f["severity"]]
+                                               for f in report["findings"]))
+    except (OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 2
     if report["allowed_secrets"]:
