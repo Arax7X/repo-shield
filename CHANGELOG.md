@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finds Azure storage keys.
 - Finds Stripe webhook secrets.
 - Finds Microsoft Teams webhook URLs.
 - Groq and Replicate API keys are found.
