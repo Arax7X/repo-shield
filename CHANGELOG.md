@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Agent tool servers reached without encryption are reported.
 - Agent tool servers downloaded without a fixed version are reported.
 - Agent settings that skip approval or allow any command are reported.
 - Usage covers --history.

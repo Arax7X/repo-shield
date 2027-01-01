@@ -252,6 +252,10 @@ def agent_findings(rel: str, contents: str) -> list:
     for name, server in (servers.items() if isinstance(servers, dict) else ()):
         if not isinstance(server, dict):
             continue
+        url = str(server.get("url", ""))
+        if re.match(r"http://(?!(localhost|127\.0\.0\.1|\[::1\])([:/]|$))", url):
+            report("high", f"Server {name} is reached without encryption",
+                   "Use https, or anyone on the network can read and change what the agent is told.")
         command = Path(str(server.get("command", ""))).name
         words = [str(word) for word in server.get("args", []) if isinstance(word, str)]
         if command in ("npx", "uvx", "bunx"):
