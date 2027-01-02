@@ -172,6 +172,10 @@ def is_build_file(name: str) -> bool:
 ALLOW = "repo-shield: allow"
 
 
+# In "arn:aws:secretsmanager:region:account:secret:name" the word "secret" leads to a name.
+SECRET_ARN = re.compile(r"arn:aws[\w-]*:secretsmanager:(?:[\w-]|\$\{[^}\n]*\})*:(?:\d{12}|\$\{[^}\n]*\})?:\Z")
+
+
 def secret_matches(contents: str, suffix: str, allowed: set):
     """(line, rule) for every different secret in a file, in the order they appear.
 
@@ -192,6 +196,9 @@ def secret_matches(contents: str, suffix: str, allowed: set):
                     suffix in CODE or (contents[match.end():match.end() + 1] == "(" and "." in match.group(0))):
                 continue
             if rule_name == "generic-secret" and suffix in TYPED and names_a_type(match, contents):
+                continue
+            if (rule_name == "generic-secret" and match.group(0).startswith("secret:")
+                    and SECRET_ARN.search(contents[max(0, match.start() - 100):match.start()])):
                 continue
             # In YAML, "serviceAccountToken:" followed by "expirationSeconds: 3600" on the next
             # line is one key inside another, not a value.
