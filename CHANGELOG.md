@@ -18,6 +18,7 @@
 - --history finds secrets that a later commit removed.
 - Lock files that download over plain http are reported.
 - Dependencies fetched from git or a URL without a commit hash are reported.
+- Finds passwords in connection strings such as `Server=...;Pwd=...`.
 - Finds passwords written into `http` and `https` addresses.
 - Finds registry logins saved by `docker login`.
 - Finds the private key in kubeconfig files.
