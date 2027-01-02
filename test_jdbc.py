@@ -1,3 +1,4 @@
+import time
 import unittest
 
 import repo_shield
@@ -16,6 +17,12 @@ class JdbcTest(unittest.TestCase):
     def test_the_real_shape_is_found_and_a_placeholder_is_not(self):
         self.assertIn("jdbc-password", found(SAMPLE))
         self.assertNotIn("jdbc-password", found(FINE))
+
+    def test_many_addresses_on_one_line_are_checked_quickly(self):
+        started = time.time()
+        self.assertNotIn("jdbc-password", found("jdbc:a:" * 30000))
+        self.assertLess(time.time() - started, 5)
+        self.assertIn("jdbc-password", found("jdbc:p6spy:" + SAMPLE))
 
 
 if __name__ == "__main__":

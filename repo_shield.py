@@ -61,7 +61,7 @@ SECRET_RULES = [
     ("stripe-webhook-secret", re.compile(r"\bwhsec_[A-Za-z0-9]{32,}")),
     ("azure-storage-key", re.compile(r"\bAccountKey=[A-Za-z0-9+/]{80,}={0,2}")),
     ("azure-sas-signature", re.compile(r"\bsv=\d{4}[^\s\x22\x27]*&sig=[A-Za-z0-9%+/=]{40,}")),
-    ("jdbc-password", re.compile(r"\bjdbc:[a-z0-9]+:[^\s\x22\x27]*[?&;]password=[^&;\s\x22\x27$<{]{4,}")),
+    ("jdbc-password", re.compile(r"\bjdbc:[a-z0-9]+:(?:(?!\bjdbc:[a-z0-9]+:)[^\s\x22\x27])*[?&;]password=[^&;\s\x22\x27$<{]{4,}")),
     ("slack-app-token", re.compile(r"\bxapp-\d-[A-Z0-9]+-\d+-[A-Za-z0-9]{32,}")),
     ("mailchimp-key", re.compile(r"\b[0-9a-f]{32}-us\d{1,2}\b")),
     # A PEM private key in base64, as kubeconfig files hold it.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A line with thousands of `jdbc:` addresses no longer stalls the scan.
 - `tslint` and `jslint` are no longer reported as misspellings of `eslint`.
 - A `prepare` script that only sets up Husky is no longer reported.
 - The ARN of an AWS Secrets Manager secret is no longer reported as a secret.
