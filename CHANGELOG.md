@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A `prepare` script that only sets up Husky is no longer reported.
 - The ARN of an AWS Secrets Manager secret is no longer reported as a secret.
 - An `args` value that is not a list no longer stops the scan.
 - Redirected output on Windows no longer crashes on names with letters outside its codepage.

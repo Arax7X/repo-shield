@@ -515,6 +515,9 @@ def scan(root: Path, exclude=()) -> dict:
             scripts = package.get("scripts", {}) if isinstance(package, dict) else {}
             if isinstance(scripts, dict):
                 for name, command in scripts.items():
+                    # Husky only sets up git hooks, and a great many projects have it here.
+                    if name == "prepare" and command in ("husky", "husky install"):
+                        continue
                     if name.lower() in {"preinstall", "install", "postinstall", "prepare"}:
                         findings.append(finding(
                             "supply-chain",
