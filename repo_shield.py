@@ -74,6 +74,10 @@ SECRET_RULES = [
     ("connection-string-password", re.compile(
         r"(?i)\b(?:server|data source|host)=[^\x22\x27\n]{0,200}?;[ ]?(?:password|pwd)="
         r"(?![$<{*%])(?=[^;\x22\x27\n]*[0-9])[^;\x22\x27\n]{6,}")),
+    # PASSWORD=Xk9#mQ2v in a .env file, without quotes and with marks the generic rule stops at.
+    ("env-password", re.compile(
+        r"(?m)^[ \t]*(?:export[ \t]+)?[A-Z0-9_]*(?:PASSWORD|PASSWD|_PWD|SECRET|TOKEN)="
+        r"(?![$<{*\x22\x27/])(?![a-z+]+://)(?=\S*[A-Za-z])(?=\S*[0-9])(?=\S*[!@#%^&*?+])[^\s$]{8,}[ \t]*$")),
     ("xml-password", re.compile(
         r"(?i)<password>(?![$<{*])(?=[^<\s]*[0-9])(?=[^<\s]*[A-Za-z])[^<\s]{8,}</password>")),
     ("database-password", re.compile(r"(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s/:@]+:(?![$<{*])[^\s/@]{4,}@(?!(?:localhost|127\.0\.0\.1|db)(?![\w.\-]))")),
@@ -216,6 +220,9 @@ def secret_matches(contents: str, suffix: str, allowed: set):
     # The specific rules come first, so "token: ghp_..." is reported once, by its kind.
     for rule_name, pattern in SECRET_RULES:
         # "auth" alone means many things; next to "auths" it is a registry login.
+        # A file read as notes or code may show such a line as an example.
+        if rule_name == "env-password" and suffix in CODE | {".md", ".sh"}:
+            continue
         if rule_name == "docker-login" and '"auths"' not in contents:
             continue
         for match in pattern.finditer(contents):
