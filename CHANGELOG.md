@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `tslint` and `jslint` are no longer reported as misspellings of `eslint`.
 - A `prepare` script that only sets up Husky is no longer reported.
 - The ARN of an AWS Secrets Manager secret is no longer reported as a secret.
 - An `args` value that is not a list no longer stops the scan.

@@ -9,7 +9,7 @@ class LookalikeTest(unittest.TestCase):
             self.assertEqual(repo_shield.lookalike(name), real, name)
 
     def test_real_names(self):
-        for name in ("react", "preact", "redux", "vue", "express", "left-pad"):
+        for name in ("react", "preact", "redux", "vue", "express", "tslint", "jslint", "left-pad"):
             self.assertIsNone(repo_shield.lookalike(name), name)
 
 

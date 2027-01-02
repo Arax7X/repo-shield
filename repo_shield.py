@@ -345,7 +345,7 @@ def agent_findings(rel: str, contents: str) -> list:
 
 POPULAR = ("react", "lodash", "express", "axios", "chalk", "typescript", "webpack", "commander",
            "moment", "request", "dotenv", "eslint", "prettier", "mongoose", "jsonwebtoken")
-NOT_LOOKALIKES = {"preact"}
+NOT_LOOKALIKES = {"preact", "jslint", "tslint"}
 
 
 def lookalike(name: str):
