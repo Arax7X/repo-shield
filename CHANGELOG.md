@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A `requirements.txt` that fetches packages over plain `http://` or `git://` is reported.
 - An unquoted password with punctuation in a `.env` or settings file, such as `MYSQL_PWD=Xk9#mQ2v`, is found.
 - A workflow that passes `toJSON(secrets)`, every secret at once, is reported.
 - A workflow that pastes an issue, comment or branch name into a `run:` or `script:` block is reported as script injection.

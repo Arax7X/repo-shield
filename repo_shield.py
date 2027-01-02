@@ -509,6 +509,16 @@ def scan(root: Path, exclude=()) -> dict:
                     "Use https, so the package cannot be swapped on the way.",
                 ))
 
+        if fnmatch(path.name, "requirements*.txt"):
+            plain = re.search(r"(?m)^[ \t]*(?:(?:--index-url|--extra-index-url|--find-links|-i|-f|-e)[ =]+)?"
+                              r"(?:[\w.-]+[ \t]*@[ \t]*)?(?:git\+)?((?:http|git)://(?!localhost|127\.0\.0\.1)\S+)", contents)
+            if plain:
+                findings.append(finding(
+                    "supply-chain", "high", rel,
+                    f"Requirements are fetched without encryption: {plain.group(1).split('#')[0][:120]}",
+                    "Use https, so the package cannot be swapped on the way.",
+                ))
+
         findings.extend(agent_findings(rel, contents))
 
         # These reorder how code is shown, so a reviewer reads something else than what runs.
