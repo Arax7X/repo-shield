@@ -94,6 +94,19 @@ CODE = {".py", ".js", ".jsx", ".ts", ".tsx", ".go", ".rb", ".java", ".kt", ".rs"
         ".tf"}
 
 
+# A capitalised name after a colon, ending a declaration, is a type and not a value.
+TYPED = {".ts", ".tsx", ".py", ".kt", ".rs"}
+TYPE_NAME = re.compile(r":[ \t]+[A-Z][A-Za-z]*\d{0,2}$")
+AFTER_TYPE = re.compile(r"[ \t]*(?:[;,)}|\[<=\r\n]|$)")
+
+
+def names_a_type(match, contents: str) -> bool:
+    before = contents[contents.rfind("\n", 0, match.start()) + 1:match.start()]
+    # In a comment it may well be a value somebody left behind.
+    return (bool(TYPE_NAME.search(match.group(0))) and bool(AFTER_TYPE.match(contents, match.end()))
+            and "//" not in before and "#" not in before)
+
+
 def reads_code(match, contents: str) -> bool:
     """In source code, `token = request.headers.get(...)` names a value; it does not hold one."""
     value = re.search(r"[A-Za-z0-9_\-/\.]+$", match.group(0)).group(0)
@@ -147,6 +160,8 @@ def secret_matches(contents: str, suffix: str, allowed: set):
             # Outside source files, a dotted call quoted in notes is still plainly a call.
             if rule_name == "generic-secret" and reads_code(match, contents) and (
                     suffix in CODE or (contents[match.end():match.end() + 1] == "(" and "." in match.group(0))):
+                continue
+            if rule_name == "generic-secret" and suffix in TYPED and names_a_type(match, contents):
                 continue
             # In YAML, "serviceAccountToken:" followed by "expirationSeconds: 3600" on the next
             # line is one key inside another, not a value.
