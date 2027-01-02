@@ -18,6 +18,7 @@
 - --history finds secrets that a later commit removed.
 - Lock files that download over plain http are reported.
 - Dependencies fetched from git or a URL without a commit hash are reported.
+- A very long line in a workflow or Dockerfile no longer stalls the scan for minutes.
 - A TypeScript or Python type name after `password:` or `token:` is no longer reported as a secret.
 - A placeholder default such as `${PASSWORD:-changeme}` is no longer reported.
 - Finds a workflow download piped to a shell when the command goes over two lines.

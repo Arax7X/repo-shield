@@ -77,16 +77,31 @@ SECRET_RULES = [
 ]
 
 
-SHELL = r"(?:\S*/)?(?:ba|z|da)?sh\b"
-DOWNLOAD_AND_RUN = re.compile(
-    # curl ... | sh, also through sudo with options such as "sudo -E"
-    r"\b(?:curl|wget)\b.*(?<!\|)\|(?!\|)\s*(?:sudo\s+(?:-\S+\s+)*)?" + SHELL +
+SHELL = r"(?:[^\s|]*/)?(?:ba|z|da)?sh\b"
+# After a shell's folder there is a "/", which the look-behind allows, so the folder needs no pattern.
+BARE_SHELL = r"(?<![\w.-])(?:ba|z|da)?sh\b"
+DOWNLOAD = re.compile(r"\b(?:curl|wget)\b", re.I)
+# ... | sh, also through sudo with options such as "sudo -E"
+PIPE_TO_SHELL = re.compile(r"(?<!\|)\|(?!\|)\s*(?:sudo\s+(?:-\S+\s+)*)?" + SHELL, re.I)
+RUN_SUBSTITUTED = re.compile(
     # bash <(curl ...)
-    r"|(?<![\w.-])" + SHELL + r"\s+<\(\s*(?:curl|wget)\b"
+    BARE_SHELL + r"\s+<\(\s*(?:curl|wget)\b"
     # sh -c "$(curl ...)"
-    r"|(?<![\w.-])" + SHELL + r"""\s+-[a-z]*c\s+["']?(?:\$\(|`)\s*(?:curl|wget)\b""",
+    r"|" + BARE_SHELL + r"""\s+-[a-z]*c\s+["']?(?:\$\(|`)\s*(?:curl|wget)\b""",
     re.I,
 )
+
+
+def downloads_and_runs(text: str) -> bool:
+    # The first download on each line is noted once, so a very long line is not read over and over.
+    newlines = [match.start() for match in re.finditer("\n", text)]
+    first = {}
+    for match in DOWNLOAD.finditer(text):
+        first.setdefault(bisect_left(newlines, match.start()), match.end())
+    for pipe in PIPE_TO_SHELL.finditer(text):
+        if first.get(bisect_left(newlines, pipe.start()), len(text) + 1) <= pipe.start():
+            return True
+    return bool(RUN_SUBSTITUTED.search(text))
 
 
 CODE = {".py", ".js", ".jsx", ".ts", ".tsx", ".go", ".rb", ".java", ".kt", ".rs", ".php", ".cs",
@@ -269,7 +284,7 @@ def agent_findings(rel: str, contents: str) -> list:
         for entry in entries if isinstance(entries, list) else []:
             steps = entry.get("hooks") if isinstance(entry, dict) else None
             for step in steps if isinstance(steps, list) else []:
-                if isinstance(step, dict) and DOWNLOAD_AND_RUN.search(str(step.get("command", ""))):
+                if isinstance(step, dict) and downloads_and_runs(str(step.get("command", ""))):
                     report("high", f"{event} hook downloads a script and runs it",
                            "Keep hook scripts in the repository where they can be reviewed.")
 
@@ -493,7 +508,7 @@ def scan(root: Path, exclude=()) -> dict:
             # A command may go on to the next line after a backslash or a pipe.
             commands = re.sub(r"\\\n[ \t]*", " ", contents)
             commands = re.sub(r"(?m)^(.*\b(?:curl|wget)\b.*(?<!\|)\|)[ \t]*\n[ \t]*", r"\1 ", commands)
-            if DOWNLOAD_AND_RUN.search(commands):
+            if downloads_and_runs(commands):
                 findings.append(finding(
                     "supply-chain",
                     "high",
@@ -530,7 +545,7 @@ def scan(root: Path, exclude=()) -> dict:
         if is_build_file(path.name):
             # Join continued lines and drop comments before looking at commands.
             commands = re.sub(r"(?m)^\s*#.*\n?", "", contents).replace("\\\n", " ")
-            if any(DOWNLOAD_AND_RUN.search(line) for line in commands.splitlines()
+            if any(downloads_and_runs(line) for line in commands.splitlines()
                    if not line.lstrip().upper().startswith(("LABEL ", "ENV "))):
                 findings.append(finding(
                     "supply-chain",
