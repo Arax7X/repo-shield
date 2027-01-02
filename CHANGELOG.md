@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A workflow that passes `toJSON(secrets)`, every secret at once, is reported.
 - A workflow that pastes an issue, comment or branch name into a `run:` or `script:` block is reported as script injection.
 - A line with thousands of `jdbc:` addresses no longer stalls the scan.
 - `tslint` and `jslint` are no longer reported as misspellings of `eslint`.

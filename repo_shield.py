@@ -586,6 +586,14 @@ def scan(root: Path, exclude=()) -> dict:
                     f"Text from outside is pasted into a script: {', '.join(pasted)}",
                     "Pass it through env: and use it as a quoted variable, so it cannot add commands.",
                 ))
+            if re.search(r"\$\{\{\s*toJSON\(\s*secrets\s*\)", contents, re.I):
+                findings.append(finding(
+                    "permissions",
+                    "medium",
+                    rel,
+                    "Workflow hands every secret to one step",
+                    "Name only the secrets that step needs.",
+                ))
             moving = re.findall(r"""^\s*(?:-\s*)?uses:\s*["']?([\w./-]+@(?:main|master))(?![\w./-])""", contents, re.M)
             if moving:
                 findings.append(finding(
