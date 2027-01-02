@@ -66,6 +66,8 @@ SECRET_RULES = [
     ("mailchimp-key", re.compile(r"\b[0-9a-f]{32}-us\d{1,2}\b")),
     # A PEM private key in base64, as kubeconfig files hold it.
     ("private-key", re.compile(r"\bclient-key-data:[ \t]*LS0tLS1CRUdJTi[A-Za-z0-9+/]{40,}={0,2}")),
+    # The user name and password a "docker login" saved, in base64.
+    ("docker-login", re.compile(r"\x22auth\x22\s*:\s*\x22[A-Za-z0-9+/]{12,}={0,2}\x22")),
     ("database-password", re.compile(r"(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s/:@]+:(?![$<{*])[^\s/@]{4,}@(?!(?:localhost|127\.0\.0\.1|db)(?![\w.\-]))")),
     # "apiKey": "..." in JSON and dictionaries. A digit is required, so that
     # field names such as "token": "access_token" are left alone.
@@ -173,6 +175,9 @@ def secret_matches(contents: str, suffix: str, allowed: set):
     newlines = [match.start() for match in re.finditer("\n", contents)]
     # The specific rules come first, so "token: ghp_..." is reported once, by its kind.
     for rule_name, pattern in SECRET_RULES:
+        # "auth" alone means many things; next to "auths" it is a registry login.
+        if rule_name == "docker-login" and '"auths"' not in contents:
+            continue
         for match in pattern.finditer(contents):
             # Outside source files, a dotted call quoted in notes is still plainly a call.
             if rule_name == "generic-secret" and reads_code(match, contents) and (
