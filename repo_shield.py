@@ -116,6 +116,34 @@ def downloads_and_runs(text: str) -> bool:
     return bool(RUN_SUBSTITUTED.search(text))
 
 
+# Text that whoever opens an issue or pull request chooses.
+OUTSIDE_TEXT = re.compile(
+    r"github\.(?:head_ref\b|event\.(?:(?:issue|pull_request|discussion)\.(?:title|body)"
+    r"|(?:comment|review|review_comment)\.body|pull_request\.head\.(?:ref|label)"
+    r"|head_commit\.message|workflow_run\.head_branch))")
+
+
+def pasted_into_script(contents: str) -> list:
+    """Outside text that GitHub writes into a "run:" or "script:" block before it is executed."""
+    found, depth = set(), None
+    for line in contents.split("\n"):
+        indent = len(line) - len(line.lstrip(" "))
+        opened = re.match(r"( *(?:- +)?)(?:run|script):(.*)", line)
+        if opened:
+            # The block goes on as long as lines are indented past the key itself.
+            depth, code = len(opened.group(1)), opened.group(2)
+        elif depth is not None and (not line.strip() or indent > depth):
+            code = line
+        else:
+            depth = None
+            continue
+        for expression in re.findall(r"\$\{\{(.*?)\}\}", code):
+            # "contains(github.event.comment.body, '/run')" only gives true or false.
+            if not re.search(r"\b(?:contains|startsWith|endsWith)\(|[=!]=", expression):
+                found.update(match.group(0) for match in OUTSIDE_TEXT.finditer(expression))
+    return sorted(found)
+
+
 CODE = {".py", ".js", ".jsx", ".ts", ".tsx", ".go", ".rb", ".java", ".kt", ".rs", ".php", ".cs",
         # Terraform writes real strings in quotes, so bare words are references.
         ".tf"}
@@ -548,6 +576,15 @@ def scan(root: Path, exclude=()) -> dict:
                     rel,
                     "pull_request_target checks out code from the pull request",
                     "Use the pull_request event, or never run the checked-out code with secrets.",
+                ))
+            pasted = pasted_into_script(contents)
+            if pasted:
+                findings.append(finding(
+                    "supply-chain",
+                    "high",
+                    rel,
+                    f"Text from outside is pasted into a script: {', '.join(pasted)}",
+                    "Pass it through env: and use it as a quoted variable, so it cannot add commands.",
                 ))
             moving = re.findall(r"""^\s*(?:-\s*)?uses:\s*["']?([\w./-]+@(?:main|master))(?![\w./-])""", contents, re.M)
             if moving:
