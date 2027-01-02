@@ -74,6 +74,8 @@ SECRET_RULES = [
     ("connection-string-password", re.compile(
         r"(?i)\b(?:server|data source|host)=[^\x22\x27\n]{0,200}?;[ ]?(?:password|pwd)="
         r"(?![$<{*%])(?=[^;\x22\x27\n]*[0-9])[^;\x22\x27\n]{6,}")),
+    ("xml-password", re.compile(
+        r"(?i)<password>(?![$<{*])(?=[^<\s]*[0-9])(?=[^<\s]*[A-Za-z])[^<\s]{8,}</password>")),
     ("database-password", re.compile(r"(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s/:@]+:(?![$<{*])[^\s/@]{4,}@(?!(?:localhost|127\.0\.0\.1|db)(?![\w.\-]))")),
     # "apiKey": "..." in JSON and dictionaries. A digit is required, so that
     # field names such as "token": "access_token" are left alone.
